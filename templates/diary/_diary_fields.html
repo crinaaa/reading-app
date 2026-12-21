@@ -1,0 +1,36 @@
+{# The diary form, laid out by hand. Fields that a form doesn't have are skipped. #}
+{% for error in form.non_field_errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+
+<div class="field">
+  {{ form.book.label_tag }}
+  {{ form.book }}
+  {% for error in form.book.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+</div>
+
+<div class="field-row">
+  {% if form.date %}
+  <div class="field">
+    {{ form.date.label_tag }}
+    {{ form.date }}
+    {% for error in form.date.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+  </div>
+  {% endif %}
+  <div class="field">
+    {{ form.pages_read.label_tag }}
+    {{ form.pages_read }}
+    {% for error in form.pages_read.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+  </div>
+</div>
+
+<div class="field lined">
+  {{ form.thoughts.label_tag }}
+  {{ form.thoughts }}
+  {% for error in form.thoughts.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+</div>
+
+{% if form.move_bookmark %}
+<div class="check">
+  {{ form.move_bookmark }}
+  <label for="{{ form.move_bookmark.id_for_label }}">{{ form.move_bookmark.label }}</label>
+</div>
+{% endif %}

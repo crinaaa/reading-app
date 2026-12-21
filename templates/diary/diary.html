@@ -7,32 +7,40 @@
 {% include "diary/_streak.html" %}
 
 <div class="diary">
-  <section>
-    <h2>New entry</h2>
+  <section class="journal-card" aria-labelledby="new-entry">
+    <h2 id="new-entry">{% if stats.wrote_today %}Another page for today{% else %}Tonight's page{% endif %}</h2>
     {% if can_write %}
       <form method="post" action="{% url 'diary' %}">
         {% csrf_token %}
-        {% include "_fields.html" %}
-        <button class="button">Save entry</button>
+        {% include "diary/_diary_fields.html" %}
+        <button class="button">Save to my diary</button>
       </form>
     {% else %}
       <p>First, <a href="{% url 'book_list' %}">find a book</a> and put it on your “Currently reading” shelf.</p>
     {% endif %}
   </section>
 
-  <section>
-    <h2>Entries</h2>
+  <section aria-labelledby="entries">
+    <h2 id="entries">Pages so far</h2>
     <p class="muted">Only you can see these.</p>
     {% for entry in page %}
-      <article class="entry">
-        <p><strong>{{ entry.date }}</strong>
-          <span class="muted">{{ entry.pages_read }} page{{ entry.pages_read|pluralize }} of</span>
-          <a href="{% url 'book_detail' entry.book_id %}">{{ entry.book.title }}</a></p>
-        {{ entry.thoughts|linebreaks }}
-        <p><a href="{% url 'edit_entry' entry.pk %}">Edit</a></p>
+      {% ifchanged entry.date.year entry.date.month %}<h3 class="month">{{ entry.date|date:"F Y" }}</h3>{% endifchanged %}
+      <article class="note">
+        <p class="note-date" aria-label="{{ entry.date|date:'l j F' }}">
+          <span class="note-day">{{ entry.date|date:"j" }}</span>
+          <span class="note-weekday">{{ entry.date|date:"D" }}</span>
+        </p>
+        <div class="note-body">
+          <p class="note-meta">
+            <a href="{% url 'book_detail' entry.book_id %}">{{ entry.book.title }}</a>
+            <span class="pill">{{ entry.pages_read }} page{{ entry.pages_read|pluralize }}</span>
+          </p>
+          <div class="note-text">{{ entry.thoughts|linebreaks }}</div>
+          <a class="note-edit" href="{% url 'edit_entry' entry.pk %}">Edit</a>
+        </div>
       </article>
     {% empty %}
-      <p>No entries yet.</p>
+      <p class="muted">Your first page will appear here.</p>
     {% endfor %}
     {% if page.has_other_pages %}
     <nav class="pages" aria-label="Pages">

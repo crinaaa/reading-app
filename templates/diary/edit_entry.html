@@ -4,13 +4,15 @@
 
 {% block content %}
 <div class="narrow">
-  <h1>Entry from {{ entry.date }}</h1>
-  <form method="post">
-    {% csrf_token %}
-    {% include "_fields.html" %}
-    <button class="button">Save changes</button>
-    <a href="{% url 'diary' %}">Cancel</a>
-  </form>
+  <h1>{{ entry.date|date:"l, j F" }}</h1>
+  <section class="journal-card">
+    <form method="post">
+      {% csrf_token %}
+      {% include "diary/_diary_fields.html" %}
+      <button class="button">Save changes</button>
+      <a href="{% url 'diary' %}">Cancel</a>
+    </form>
+  </section>
   <form class="remove" method="post" action="{% url 'delete_entry' entry.pk %}">
     {% csrf_token %}
     <button class="link">Delete this entry</button>
