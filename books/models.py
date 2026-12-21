@@ -2,6 +2,7 @@
 
 from django.conf import settings
 from django.db import models
+from django.urls import reverse
 from django.db.models import Q
 from django.utils import timezone
 
@@ -27,7 +28,7 @@ class Book(models.Model):
     # Filled in by the import_openlibrary command.
     openlibrary_key = models.CharField(max_length=50, unique=True, null=True, blank=True)
     subjects = models.TextField(blank=True)
-    cover_id = models.BigIntegerField(null=True, blank=True)
+    cover_id = models.BigIntegerField(null=True, blank=True, db_index=True)
     # How many Open Library readers rated or shelved it. Used for sorting.
     popularity = models.PositiveIntegerField(default=0, db_index=True)
 
@@ -56,12 +57,17 @@ class Book(models.Model):
         average = sum(newest.values()) / count / Review.PARTS_PER_STAR if count else None
         return {"average": average, "count": count}
 
+    def cover_address(self, size):
+        """Our own address for the cover. See books/covers.py."""
+        return reverse("cover", args=[self.cover_id, size]) if self.cover_id else ""
+
     @property
     def cover_url(self):
-        # default=false: answer "not found" instead of sending a blank image.
-        if self.cover_id:
-            return f"https://covers.openlibrary.org/b/id/{self.cover_id}-L.jpg?default=false"
-        return ""
+        return self.cover_address("M")  # for small covers in grids and shelves
+
+    @property
+    def cover_url_large(self):
+        return self.cover_address("L")  # for the book page
 
     @property
     def cover_style(self):

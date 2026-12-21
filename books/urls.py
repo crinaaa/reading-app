@@ -1,6 +1,6 @@
-from django.urls import path
+from django.urls import path, re_path
 
-from . import views
+from . import covers, views
 
 urlpatterns = [
     path("", views.home, name="home"),
@@ -12,5 +12,6 @@ urlpatterns = [
     path("books/<int:book_id>/review/", views.add_review, name="add_review"),
     path("reviews/<int:review_id>/edit/", views.edit_review, name="edit_review"),
     path("reviews/<int:review_id>/delete/", views.delete_review, name="delete_review"),
+    re_path(r"^covers/(?P<cover_id>[0-9]+)-(?P<size>[ML])\.jpg$", covers.cover, name="cover"),
     path("shelves/", views.my_shelves, name="my_shelves"),
 ]

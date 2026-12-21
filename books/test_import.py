@@ -128,6 +128,6 @@ class ImportTests(TestCase):
         dune = Book.objects.get(title="Dune")
         response = self.client.get(reverse("book_detail", args=[dune.pk]))
         self.assertContains(response, "Sand.")
-        self.assertContains(response, "/b/id/55-L.jpg")
+        self.assertContains(response, "/covers/55-L.jpg")
         titles = [b.title for b in self.client.get(reverse("book_list")).context["page"]]
         self.assertEqual(titles, ["Dune", "Germinal"])  # most popular first
