@@ -41,6 +41,12 @@ class SettingsForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ["daily_goal", "timezone"]
-        labels = {"daily_goal": "Pages I want to read each day"}
-        help_texts = {"daily_goal": "Any diary entry keeps your streak, even below this goal."}
+        fields = ["daily_goal", "timezone", "share_library"]
+        labels = {
+            "daily_goal": "Pages I want to read each day",
+            "share_library": "Friends can see my library",
+        }
+        help_texts = {
+            "daily_goal": "Any diary entry keeps your streak, even below this goal.",
+            "share_library": "Your diary is always private. Reviews are always public.",
+        }

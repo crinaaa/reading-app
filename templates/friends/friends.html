@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Friends{% endblock %}
+
+{% block content %}
+<h1>Friends</h1>
+<form class="search" method="post" action="{% url 'add_friend' %}">
+  {% csrf_token %}
+  <label for="username">Add a friend by username</label>
+  <input id="username" name="username" required maxlength="150" autocomplete="off" autocapitalize="none">
+  <button>Send request</button>
+</form>
+
+{% if received %}
+<h2>Requests for you</h2>
+<ul class="people">
+  {% for item in received %}
+  <li>
+    <strong>{{ item.requester.username }}</strong>
+    <form method="post" action="{% url 'accept_request' item.pk %}">{% csrf_token %}<button class="button">Accept</button></form>
+    <form method="post" action="{% url 'remove_friendship' item.requester.username %}">{% csrf_token %}<button class="link">Decline</button></form>
+  </li>
+  {% endfor %}
+</ul>
+<p class="muted">{% if user.share_library %}Friends can see the books in your library. You can hide it in <a href="{% url 'settings' %}">Settings</a>.{% else %}Your library is hidden from friends.{% endif %} Nobody can see your diary.</p>
+{% endif %}
+
+<h2>Your friends</h2>
+{% if friends %}
+<ul class="people">
+  {% for friend in friends %}
+  <li>
+    <strong>{{ friend.username }}</strong>
+    {% if friend.share_library %}<a href="{% url 'compare_libraries' friend.username %}">Compare libraries</a>
+    {% else %}<span class="muted">Private library</span>{% endif %}
+    <form method="post" action="{% url 'remove_friendship' friend.username %}">{% csrf_token %}<button class="link">Remove</button></form>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No friends here yet. Ask a friend for their username and send them a request.</p>
+{% endif %}
+
+{% if sent %}
+<h2>Waiting for an answer</h2>
+<ul class="people">
+  {% for item in sent %}
+  <li>
+    <strong>{{ item.receiver.username }}</strong>
+    <form method="post" action="{% url 'remove_friendship' item.receiver.username %}">{% csrf_token %}<button class="link">Cancel request</button></form>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

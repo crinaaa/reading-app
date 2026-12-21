@@ -188,3 +188,20 @@ summary { cursor: pointer; color: var(--accent); }
 .lamp-base { fill: #c99b4d; }
 
 @media (max-width: 760px) { .library { grid-template-columns: minmax(0, 1fr); } }
+
+/* Friends */
+.message.error { background: #f3d3d3; }
+.people, .books { margin: 0; padding: 0; list-style: none; }
+.people { max-width: 560px; }
+.people li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 12px 0; border-top: 1px solid var(--line); }
+.people strong { flex: 1; min-width: 120px; overflow-wrap: anywhere; }
+.books li { padding: 7px 0; border-top: 1px solid var(--line); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 0 48px; }
+.two .bookcase { margin-bottom: 14px; }
+.faded { opacity: .35; }
+.faded:hover, .faded:focus-visible { opacity: 1; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; }
+th, td { padding: 9px 28px 9px 0; border-top: 1px solid var(--line); text-align: left; }
+thead th { border: 0; color: var(--muted); font-weight: 400; }
+tbody th { font-weight: 400; }

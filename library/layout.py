@@ -45,6 +45,7 @@ class Spine:
     colour: int     # position in COLOURS
     bands: bool     # decorative lines
     ribbon: int     # bookmark length, 0 for finished books
+    faded: bool = False
     x: int = 0
     y: int = 0
 

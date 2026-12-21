@@ -21,6 +21,7 @@ class User(AbstractUser):
     daily_goal = models.PositiveIntegerField(
         "daily goal", default=10, validators=[MinValueValidator(1), MaxValueValidator(2000)]
     )
+    share_library = models.BooleanField("friends can see my library", default=True)
 
     def save(self, *args, **kwargs):
         # Ana@x.com and ana@x.com must count as the same address.

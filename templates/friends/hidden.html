@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}{{ friend.username }}{% endblock %}
+
+{% block content %}
+<h1>{{ friend.username }}</h1>
+<p>{{ friend.username }} keeps their library private, so there is nothing to compare.</p>
+<p><a href="{% url 'friends' %}">Back to friends</a></p>
+{% endblock %}

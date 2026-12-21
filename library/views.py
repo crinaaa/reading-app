@@ -17,10 +17,18 @@ SORTS = {
 }
 
 
-def bookcases_for(user, sort="added"):
-    """Every book the user has read or is reading, arranged in bookcases."""
+def library_entries(user):
+    """The books that belong in someone's library: read, or being read now."""
+    return user.shelf.filter(status__in=[UserBook.Status.READ, UserBook.Status.READING])
+
+
+def bookcases_for(user, sort="added", highlight=None):
+    """The user's library arranged in bookcases.
+
+    highlight is a set of book ids. If it has any, the other books are faded.
+    """
     entries = list(
-        user.shelf.filter(status__in=[UserBook.Status.READ, UserBook.Status.READING])
+        library_entries(user)
         .select_related("book")
         .defer("book__description", "book__subjects")
         .prefetch_related("book__authors")
@@ -52,6 +60,9 @@ def bookcases_for(user, sort="added"):
     ]
     if sort == "colour":
         spines.sort(key=lambda spine: spine.colour)
+    if highlight:
+        for spine in spines:
+            spine.faded = spine.book_id not in highlight
     return layout.arrange(spines)
 
 

@@ -27,7 +27,7 @@
     {% endif %}
 
     {% for spine in shelf.spines %}
-      <a class="spine" href="{% url 'book_detail' spine.book_id %}" aria-label="{{ spine.title }}{% if spine.ribbon %} (reading now){% endif %}">
+      <a class="spine{% if spine.faded %} faded{% endif %}" href="{% url 'book_detail' spine.book_id %}" aria-label="{{ spine.title }}{% if spine.ribbon %} (reading now){% endif %}">
         <title>{{ spine.title }}</title>
         <rect x="{{ spine.x }}" y="{{ spine.y }}" width="{{ spine.width }}" height="{{ spine.height }}" rx="2" fill="{{ spine.fill }}"/>
         {% if spine.bands %}

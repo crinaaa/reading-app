@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}You and {{ friend.username }}{% endblock %}
+
+{% block content %}
+<h1>You and {{ friend.username }}</h1>
+
+<section class="streak" aria-label="Match">
+  <p class="streak-number"><strong>{{ result.match }}%</strong> match</p>
+  <div>
+    <p>You share {{ result.both|length }} of the {{ total }} book{{ total|pluralize }} in your two libraries.</p>
+    {% if result.average_gap is not None %}
+      <p class="muted">Your ratings are {{ result.average_gap|floatformat:"-2" }} star{{ result.average_gap|pluralize }} apart on average, across {{ result.rated_by_both }} book{{ result.rated_by_both|pluralize }} you both rated.</p>
+    {% else %}
+      <p class="muted">Rate a book you both read to see how your tastes compare.</p>
+    {% endif %}
+  </div>
+</section>
+
+<div class="two">
+  <section>
+    <h2>Your library</h2>
+    {% for case in my_cases %}{% include "library/_bookcase.html" %}{% endfor %}
+  </section>
+  <section>
+    <h2>{{ friend.username }}'s library</h2>
+    {% for case in their_cases %}{% include "library/_bookcase.html" %}{% endfor %}
+  </section>
+</div>
+{% if both %}<p class="muted">Books you share stand out. The others are faded.</p>{% endif %}
+
+{% if both %}
+<h2>In both libraries</h2>
+<div class="scroll">
+  <table>
+    <thead><tr><th scope="col">Book</th><th scope="col">You</th><th scope="col">{{ friend.username }}</th></tr></thead>
+    <tbody>
+      {% for row in both %}
+      <tr>
+        <th scope="row"><a href="{% url 'book_detail' row.book.pk %}">{{ row.book.title }}</a></th>
+        <td>{% if row.mine %}{% include "books/_stars.html" with stars=row.mine %}{% else %}<span class="muted">Not rated</span>{% endif %}</td>
+        <td>{% if row.theirs %}{% include "books/_stars.html" with stars=row.theirs %}{% else %}<span class="muted">Not rated</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if result.both|length > both|length %}<p class="muted">Showing {{ both|length }} of {{ result.both|length }}.</p>{% endif %}
+{% endif %}
+
+<div class="two">
+  <section>
+    <h2>Only in {{ friend.username }}'s library</h2>
+    <ul class="books">
+      {% for row in only_theirs %}
+        <li><a href="{% url 'book_detail' row.book.pk %}">{{ row.book.title }}</a>
+          {% if row.theirs %}{% include "books/_stars.html" with stars=row.theirs %}{% endif %}</li>
+      {% empty %}<li class="muted">Nothing</li>{% endfor %}
+    </ul>
+    {% if result.only_theirs|length > only_theirs|length %}<p class="muted">Showing {{ only_theirs|length }} of {{ result.only_theirs|length }}.</p>{% endif %}
+  </section>
+  <section>
+    <h2>Only in your library</h2>
+    <ul class="books">
+      {% for row in only_mine %}
+        <li><a href="{% url 'book_detail' row.book.pk %}">{{ row.book.title }}</a>
+          {% if row.mine %}{% include "books/_stars.html" with stars=row.mine %}{% endif %}</li>
+      {% empty %}<li class="muted">Nothing</li>{% endfor %}
+    </ul>
+    {% if result.only_mine|length > only_mine|length %}<p class="muted">Showing {{ only_mine|length }} of {{ result.only_mine|length }}.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}
