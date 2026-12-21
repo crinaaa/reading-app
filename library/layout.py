@@ -27,8 +27,8 @@ DECORATIONS = ["plant", "cat", "lamp"]
 
 # Soft colours, light enough for dark titles.
 COLOURS = [
-    "#e9b3bd", "#f2c3a7", "#f1dc9f", "#d3dba0", "#b7d3ab",
-    "#a8d3c4", "#abcfe2", "#b8c0e6", "#cfb9e3", "#e2b5d2",
+    "#c48f9b", "#cfa285", "#cbb57a", "#abb582", "#8cb092",
+    "#83b0ac", "#88aacb", "#98a1d0", "#ad97c9", "#bf93b5",
 ]
 
 

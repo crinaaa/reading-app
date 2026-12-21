@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load companion %}
 
 {% block content %}
 <section class="intro">
@@ -8,6 +9,7 @@
     <a class="button" href="{% url 'signup' %}">Create an account</a>
     <a href="{% url 'book_list' %}">Look at the books</a>
   </p>
+  {% nori "home" %}
 </section>
 <div class="shelf">
   {% for book in books %}{% include "books/_cover.html" %}{% endfor %}

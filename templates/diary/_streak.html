@@ -1,4 +1,5 @@
 {# The streak box. Needs stats from reading_stats(). #}
+{% load companion %}
 <section class="streak" aria-label="Reading streak">
   <p class="streak-number"><strong>{{ stats.current }}</strong> day{{ stats.current|pluralize }} in a row</p>
   <div>
@@ -14,4 +15,5 @@
       {% endfor %}
     </ol>
   </div>
+  {% if stats.wrote_today %}{% nori "written" %}{% elif stats.current %}{% nori "waiting" %}{% else %}{% nori "start" %}{% endif %}
 </section>

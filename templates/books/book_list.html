@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load companion %}
 
 {% block title %}Books{% endblock %}
 
@@ -23,6 +24,7 @@
   </nav>
   {% endif %}
 {% elif query %}
+  {% nori "lost" %}
   <p>No books match “{{ query }}”. Try fewer letters, or <a href="{% url 'book_list' %}">see all books</a>.</p>
 {% else %}
   <p>There are no books yet. Add the samples with <code>python manage.py load_sample_books</code>.</p>

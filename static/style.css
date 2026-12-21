@@ -1,22 +1,25 @@
 /* Change these variables to restyle the whole app. */
 :root {
-  --page: #faf1f0;        /* milky rose background */
-  --panel: #efe4f3;       /* lilac boxes */
-  --bar: #f0d3da;         /* menu bar */
-  --good: #dfebd7;        /* "saved" messages */
-  --bad: #f8d3cf;         /* error messages */
-  --ink: #4a3440;         /* text */
-  --muted: #7a5f6c;       /* quieter text */
-  --line: #e5d0d6;
-  --field: #fffcfb;
-  --accent: #98496a;      /* links and buttons */
-  --accent-soft: #dba6bb;
-  --error: #a3282f;
-  --star: #b9742a;
-  --star-empty: #dccbd1;
-  --plank: #d8ad89;       /* bookcase */
-  --plank-edge: #bb8c67;
-  --back: #f0dcc6;
+  color-scheme: dark;     /* dark date pickers, menus and scroll bars */
+  --page: #1c2541;        /* night sky background */
+  --panel: #283357;       /* boxes */
+  --bar: #151c33;         /* menu bar */
+  --good: #29504d;        /* "saved" messages */
+  --bad: #63344a;         /* error messages */
+  --ink: #e4e3dc;         /* text: soft, not pure white */
+  --muted: #a9b4d0;       /* quieter text */
+  --line: #3a4770;
+  --field: #232d4e;
+  --accent: #e6c583;      /* links and buttons: starlight */
+  --on-accent: #1c2541;   /* text on buttons */
+  --accent-soft: #8b7f6b;
+  --on-book: #1b2238;     /* titles on covers and spines */
+  --error: #f3a6ad;
+  --star: #e6c583;
+  --star-empty: #4b5884;
+  --plank: #82624f;       /* bookcase */
+  --plank-edge: #5f4538;
+  --back: #131a30;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
 }
 
@@ -24,7 +27,7 @@
 
 body {
   margin: 0;
-  background: var(--page);
+  background: var(--page) url("stars.svg");
   color: var(--ink);
   font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -52,7 +55,7 @@ button, input, textarea, select { font: inherit; }
 button { cursor: pointer; }
 .button, .search button {
   display: inline-block; padding: 9px 18px; border: 0; border-radius: 9px;
-  background: var(--accent); color: #fff; text-decoration: none;
+  background: var(--accent); color: var(--on-accent); text-decoration: none;
 }
 .button:hover, .search button:hover { background: var(--ink); }
 .link { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; }
@@ -78,20 +81,20 @@ input:not([type=hidden], [type=checkbox], [type=range]), textarea, select {
   position: relative;
   display: flex; flex-direction: column; justify-content: space-between;
   width: 128px; height: 188px; padding: 14px 12px 12px 18px; overflow: hidden;
-  border-radius: 3px 9px 9px 3px; color: var(--ink); text-decoration: none;
-  box-shadow: inset 7px 0 0 rgb(255 255 255 / .38), 0 3px 8px rgb(74 52 64 / .18);
+  border-radius: 3px 9px 9px 3px; color: var(--on-book); text-decoration: none;
+  box-shadow: inset 7px 0 0 rgb(255 255 255 / .2), 0 3px 8px rgb(0 0 0 / .35);
 }
 /* The photo sits on top. If it fails to load, the coloured cover shows. */
 .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 a.cover:hover { filter: brightness(1.05); }
 .cover-title { font: 600 1rem/1.2 var(--serif); overflow-wrap: break-word; }
 .cover-author { font-size: .78rem; line-height: 1.25; }
-.cover-0 { background: #b9d4e6; }
-.cover-1 { background: #ecbcc5; }
-.cover-2 { background: #bfd8b4; }
-.cover-3 { background: #d2bfe5; }
-.cover-4 { background: #f3cdaf; }
-.cover-5 { background: #f0dfa8; }
+.cover-0 { background: #8aabcb; }
+.cover-1 { background: #c99aa4; }
+.cover-2 { background: #93b498; }
+.cover-3 { background: #ab98c8; }
+.cover-4 { background: #d0a78a; }
+.cover-5 { background: #cdb981; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 26px 20px; }
 .pages { display: flex; gap: 20px; margin-top: 32px; }
@@ -120,7 +123,7 @@ a.cover:hover { filter: brightness(1.05); }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .choices button { padding: 8px 14px; border: 1px solid var(--accent); border-radius: 9px; background: var(--field); color: var(--accent); }
 .choices button:hover { background: var(--panel); }
-.choices button[aria-pressed=true] { background: var(--accent); color: #fff; }
+.choices button[aria-pressed=true] { background: var(--accent); color: var(--on-accent); }
 .progress-form { max-width: 260px; margin-bottom: 28px; }
 
 @media (max-width: 640px) {
@@ -153,7 +156,7 @@ summary { cursor: pointer; color: var(--accent); }
 .streak { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 36px; padding: 18px 22px; background: var(--panel); border-radius: 14px; }
 .streak p { margin: 0 0 4px; }
 .streak-number strong { display: block; font: 600 3.2rem/1 var(--serif); }
-.days { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 0; padding: 0; list-style: none; }
+.days { display: grid; grid-template-columns: repeat(14, 14px); gap: 4px; margin: 10px 0 0; padding: 0; list-style: none; }
 .days li { width: 14px; height: 14px; border: 1px solid var(--muted); border-radius: 3px; }
 .days .some { background: var(--accent-soft); }
 .days .goal { background: var(--accent); }
@@ -177,23 +180,23 @@ summary { cursor: pointer; color: var(--accent); }
 .bookcase .back { fill: var(--back); }
 .bookcase .shadow { fill: var(--plank-edge); }
 .spine { cursor: pointer; }
-.spine rect { stroke: rgb(74 52 64 / .35); }
-.spine text { fill: var(--ink); font-family: var(--serif); text-anchor: middle; dominant-baseline: central; }
-.spine .bands { fill: none; stroke: #fffaf3; stroke-width: 1.2; }
-.spine .ribbon { fill: #c4486c; }
+.spine rect { stroke: rgb(19 26 48 / .6); }
+.spine text { fill: var(--on-book); font-family: var(--serif); text-anchor: middle; dominant-baseline: central; }
+.spine .bands { fill: none; stroke: rgb(255 250 235 / .7); stroke-width: 1.2; }
+.spine .ribbon { fill: #fbeec4; stroke: #1b2238; stroke-width: .6; }
 .spine:focus-visible { outline: none; }
-.spine:focus-visible rect { stroke: var(--accent); stroke-width: 4; }
+.spine:focus-visible rect { stroke: #fff; stroke-width: 4; }
 .spine:hover, .spine:focus-visible { transform: translateY(-8px); }
 @media (prefers-reduced-motion: no-preference) { .spine { transition: transform .15s; } }
 
-.leaf { fill: #93b98a; }
-.pot { fill: #dd9a86; }
-.pot-rim { fill: #e8ae9b; }
-.cat { fill: #f3c48f; stroke: #95633c; stroke-width: 1.5; stroke-linejoin: round; }
+.leaf { fill: #7fa283; }
+.pot { fill: #b87c68; }
+.pot-rim { fill: #c98f7b; }
+.cat { fill: #c8c2da; stroke: #4a4568; stroke-width: 1.5; stroke-linejoin: round; }
 .cat-line { fill: none; stroke-width: 2; stroke-linecap: round; }
-.glow { fill: #fff3b8; opacity: .75; }
-.shade { fill: #eeb0a6; }
-.lamp-base { fill: #b98a6a; }
+.glow { fill: #ffdc8f; opacity: .16; }
+.shade { fill: #ecd092; }
+.lamp-base { fill: #a98a5a; }
 
 @media (max-width: 760px) { .library { grid-template-columns: minmax(0, 1fr); } }
 
@@ -218,3 +221,31 @@ tbody th { font-weight: 400; }
 .description h3 { margin: 24px 0 8px; font: 600 1.1rem/1.3 var(--serif); }
 .add-review { margin-top: 28px; }
 .add-review summary { margin-bottom: 14px; font: 600 1.3rem/1.2 var(--serif); }
+
+/* Nori the cat */
+.nori { display: flex; align-items: center; gap: 14px; }
+.nori svg { flex: none; width: 104px; height: auto; }
+.nori p {
+  position: relative; max-width: 250px; margin: 0; padding: 10px 15px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--field);
+  font: italic 1.02rem/1.4 var(--serif);
+}
+.nori p::before {
+  content: ""; position: absolute; left: -7px; top: calc(50% - 6px); width: 12px; height: 12px;
+  border: solid var(--line); border-width: 0 0 1px 1px; background: var(--field); transform: rotate(45deg);
+}
+.nori-fur { fill: #c8c2da; }
+.nori-patch { fill: #8d86ac; }
+.nori-tail { fill: none; stroke: #8d86ac; stroke-width: 9; stroke-linecap: round; }
+.nori-eye { fill: #2b2a45; }
+.nori-nose { fill: #d99aa5; }
+.nori-line { fill: none; stroke: #4a4568; stroke-width: 1.4; stroke-linecap: round; }
+.nori-cover { fill: #a86f6a; }
+.nori-page { fill: #f1e9d6; }
+.nori-text { fill: none; stroke: #b7aa90; stroke-width: 1.4; stroke-linecap: round; }
+.streak > div:not(.nori) { flex: 1 1 280px; }
+.streak .nori svg { width: 88px; }
+.streak .nori p { max-width: 200px; }
+.nori + h2, .nori + p { margin-top: 24px; }
+.intro .nori { margin-top: 32px; }
+.library .nori { margin-bottom: 28px; }
