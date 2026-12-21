@@ -13,6 +13,8 @@
       <a href="{% url 'book_list' %}">Books</a>
       {% if user.is_authenticated %}
         <a href="{% url 'my_shelves' %}">My shelves</a>
+        <a href="{% url 'diary' %}">Diary</a>
+        <a href="{% url 'settings' %}">Settings</a>
         <form class="push" method="post" action="{% url 'logout' %}">
           {% csrf_token %}
           <button class="link">Log out {{ user.username }}</button>

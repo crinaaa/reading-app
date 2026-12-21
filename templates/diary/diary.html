@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}My diary{% endblock %}
+
+{% block content %}
+<h1>My diary</h1>
+{% include "diary/_streak.html" %}
+
+<div class="diary">
+  <section>
+    <h2>New entry</h2>
+    {% if can_write %}
+      <form method="post" action="{% url 'diary' %}">
+        {% csrf_token %}
+        {% include "_fields.html" %}
+        <button class="button">Save entry</button>
+      </form>
+    {% else %}
+      <p>First, <a href="{% url 'book_list' %}">find a book</a> and put it on your “Currently reading” shelf.</p>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Entries</h2>
+    <p class="muted">Only you can see these.</p>
+    {% for entry in page %}
+      <article class="entry">
+        <p><strong>{{ entry.date }}</strong>
+          <span class="muted">{{ entry.pages_read }} page{{ entry.pages_read|pluralize }} of</span>
+          <a href="{% url 'book_detail' entry.book_id %}">{{ entry.book.title }}</a></p>
+        {{ entry.thoughts|linebreaks }}
+        <p><a href="{% url 'edit_entry' entry.pk %}">Edit</a></p>
+      </article>
+    {% empty %}
+      <p>No entries yet.</p>
+    {% endfor %}
+    {% if page.has_other_pages %}
+    <nav class="pages" aria-label="Pages">
+      {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">Newer</a>{% endif %}
+      <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Older</a>{% endif %}
+    </nav>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

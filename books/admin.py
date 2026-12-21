@@ -2,7 +2,7 @@
 
 from django.contrib import admin
 
-from .models import Author, Book, UserBook
+from .models import Author, Book, Review, UserBook
 
 
 @admin.register(Author)
@@ -24,4 +24,10 @@ class BookAdmin(admin.ModelAdmin):
 class UserBookAdmin(admin.ModelAdmin):
     list_display = ["user", "book", "status", "updated_at"]
     list_filter = ["status"]
+    autocomplete_fields = ["user", "book"]
+
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ["user", "book", "stars", "has_spoilers", "updated_at"]
     autocomplete_fields = ["user", "book"]

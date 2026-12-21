@@ -12,4 +12,8 @@
   </form>
   <p>Already have one? <a href="{% url 'login' %}">Log in</a></p>
 </div>
+<script>
+  // Tell the app which time zone this browser is in.
+  document.querySelector("#id_timezone").value = Intl.DateTimeFormat().resolvedOptions().timeZone;
+</script>
 {% endblock %}

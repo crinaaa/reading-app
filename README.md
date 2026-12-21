@@ -1,7 +1,7 @@
 # Reading app
 
-Accounts, 200 sample books, and four shelves: currently reading, want to read,
-read, and did not finish.
+Accounts, four shelves, reading progress, quarter-star ratings, reviews, and a
+private reading diary that keeps your streak.
 
 ## Run it
 
@@ -85,7 +85,8 @@ in the database are skipped.
 | `books/urls.py` | Which address runs which view |
 | `templates/` | The HTML |
 | `static/style.css` | The look |
-| `accounts/` | Sign up, log in, log out |
+| `diary/` | Diary entries and streaks. `streaks.py` is a good short read |
+| `accounts/` | Sign up, log in, settings |
 | `config/settings.py` | Settings, including the database |
 
 Follow one click through the code: the button in

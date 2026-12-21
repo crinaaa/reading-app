@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ book.title }}{% endblock %}
 
@@ -13,8 +14,11 @@
   <div>
     <h1>{{ book.title }}</h1>
     <p class="muted">{{ book.author_names }}{% if book.first_published %}, first published {{ book.first_published }}{% endif %}</p>
+    {% if summary.count %}
+      <p>{% include "books/_stars.html" with stars=summary.average %}
+        {{ summary.average|floatformat:2 }} from {{ summary.count }} rating{{ summary.count|pluralize }}</p>
+    {% endif %}
     {% if book.description %}<div class="description">{{ book.description|linebreaks }}</div>{% endif %}
-
     {% if book.openlibrary_key %}
       <p class="muted">Description and cover from <a href="https://openlibrary.org{{ book.openlibrary_key }}">Open Library</a></p>
     {% endif %}
@@ -36,16 +40,35 @@
           </p>
         {% endif %}
 
+        {% if entry.status != "want" %}
+          <p><a href="{% url 'diary' %}?book={{ book.pk }}">Write about it in my diary</a></p>
+        {% endif %}
+
         {% if entry.status == "reading" or entry.status == "dnf" %}
           <h2>Progress</h2>
           <form class="progress-form" method="post" action="{% url 'update_progress' book.pk %}">
             {% csrf_token %}
-            {% include "_fields.html" %}
+            {% include "_fields.html" with form=progress_form %}
             <button class="button">Save progress</button>
           </form>
         {% endif %}
 
-        <form method="post" action="{% url 'remove_book' book.pk %}">
+        {% if entry.can_review %}
+          <h2>Your review</h2>
+          <form class="review-form" method="post" action="{% url 'save_review' book.pk %}">
+            {% csrf_token %}
+            {% include "_fields.html" with form=review_form %}
+            <button class="button">Save review</button>
+          </form>
+          {% if review_form.instance.pk %}
+            <form method="post" action="{% url 'delete_review' book.pk %}">
+              {% csrf_token %}
+              <button class="link">Delete my review</button>
+            </form>
+          {% endif %}
+        {% endif %}
+
+        <form class="remove" method="post" action="{% url 'remove_book' book.pk %}">
           {% csrf_token %}
           <button class="link">Remove from my shelves</button>
         </form>
@@ -53,6 +76,23 @@
     {% else %}
       <p><a class="button" href="{% url 'login' %}?next={{ request.path|urlencode }}">Log in to shelve this book</a></p>
     {% endif %}
+
+    <h2>Reviews</h2>
+    {% for review in reviews %}
+      <section class="entry">
+        <p><strong>{{ review.user.username }}</strong>
+          {% if review.rating %}{% include "books/_stars.html" with stars=review.stars %}{% endif %}
+          <span class="muted">{{ review.updated_at|date }}</span></p>
+        {% if review.text and review.has_spoilers %}
+          <details><summary>Contains spoilers. Show anyway</summary>{{ review.text|linebreaks }}</details>
+        {% else %}
+          {{ review.text|linebreaks }}
+        {% endif %}
+      </section>
+    {% empty %}
+      <p class="muted">No reviews yet.</p>
+    {% endfor %}
   </div>
 </article>
+<script src="{% static 'rating.js' %}"></script>
 {% endblock %}

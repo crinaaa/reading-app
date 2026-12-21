@@ -4,6 +4,8 @@
 
 {% block content %}
 <h1>My shelves</h1>
+{% include "diary/_streak.html" %}
+<p><a href="{% url 'diary' %}">Write in my diary</a></p>
 {% for shelf in shelves %}
 <section aria-labelledby="shelf-{{ shelf.code }}">
   <h2 id="shelf-{{ shelf.code }}">{{ shelf.label }} <span class="count">{{ shelf.entries|length }}</span></h2>

@@ -1,0 +1,17 @@
+{# The streak box. Needs stats from reading_stats(). #}
+<section class="streak" aria-label="Reading streak">
+  <p class="streak-number"><strong>{{ stats.current }}</strong> day{{ stats.current|pluralize }} in a row</p>
+  <div>
+    <p>
+      {% if stats.wrote_today %}You wrote today, so your streak is safe.
+      {% elif stats.current %}Write an entry today to keep your streak.
+      {% else %}Write an entry today to start a streak.{% endif %}
+    </p>
+    <p class="muted">Today: {{ stats.pages_today }} of {{ stats.goal }} pages. Longest streak: {{ stats.longest }} day{{ stats.longest|pluralize }}.</p>
+    <ol class="days" aria-label="Last 4 weeks">
+      {% for day in stats.days %}
+        <li class="{% if day.pages >= stats.goal %}goal{% elif day.pages %}some{% endif %}" title="{{ day.date|date:'j M' }}: {{ day.pages }} page{{ day.pages|pluralize }}"></li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>

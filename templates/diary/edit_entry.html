@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Edit entry{% endblock %}
+
+{% block content %}
+<div class="narrow">
+  <h1>Entry from {{ entry.date }}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {% include "_fields.html" %}
+    <button class="button">Save changes</button>
+    <a href="{% url 'diary' %}">Cancel</a>
+  </form>
+  <form class="remove" method="post" action="{% url 'delete_entry' entry.pk %}">
+    {% csrf_token %}
+    <button class="link">Delete this entry</button>
+    <p class="muted">This can't be undone. If it's your only entry for that day, it can shorten your streak.</p>
+  </form>
+</div>
+{% endblock %}

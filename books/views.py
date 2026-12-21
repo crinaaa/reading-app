@@ -4,14 +4,17 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Q
-from django.http import HttpResponseBadRequest
+from django.http import Http404, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .forms import ProgressForm
-from .models import Book, UserBook
+from diary.models import reading_stats
+
+from .forms import ProgressForm, ReviewForm
+from .models import Book, Review, UserBook
 
 BOOKS_PER_PAGE = 24
+REVIEWS_SHOWN = 50
 
 
 def home(request):
@@ -39,14 +42,21 @@ def book_list(request):
     return render(request, "books/book_list.html", {"page": page, "query": query})
 
 
-def show_book(request, book, form=None):
-    """Draw the book page. Shared by the two views below."""
-    entry = None
+def show_book(request, book, progress_form=None, review_form=None):
+    """Draw the book page. A view passes in a form only if it has errors to show."""
+    context = {
+        "book": book,
+        "statuses": UserBook.Status.choices,
+        "summary": book.rating_summary(),
+        "reviews": book.reviews.select_related("user")[:REVIEWS_SHOWN],
+    }
     if request.user.is_authenticated:
         entry = UserBook.objects.filter(user=request.user, book=book).first()
-    if entry and form is None:
-        form = ProgressForm(instance=entry)
-    context = {"book": book, "entry": entry, "form": form, "statuses": UserBook.Status.choices}
+        context["entry"] = entry
+        if entry:
+            review = Review.objects.filter(user=request.user, book=book).first()
+            context["progress_form"] = progress_form or ProgressForm(instance=entry)
+            context["review_form"] = review_form or ReviewForm(instance=review)
     return render(request, "books/book_detail.html", context)
 
 
@@ -65,7 +75,10 @@ def my_shelves(request):
         {"code": code, "label": label, "entries": by_status[code]}
         for code, label in UserBook.Status.choices
     ]
-    return render(request, "books/my_shelves.html", {"shelves": shelves})
+    return render(request, "books/my_shelves.html", {
+        "shelves": shelves,
+        "stats": reading_stats(request.user),
+    })
 
 
 # Views that change data accept only POST. Every one of them looks up the shelf
@@ -98,7 +111,7 @@ def update_progress(request, book_id):
         form.save()
         messages.success(request, "Progress saved.")
         return redirect("book_detail", book_id=book_id)
-    return show_book(request, entry.book, form)
+    return show_book(request, entry.book, progress_form=form)
 
 
 @login_required
@@ -108,3 +121,27 @@ def remove_book(request, book_id):
     entry.delete()
     messages.success(request, f"“{entry.book.title}” was removed from your shelves.")
     return redirect("my_shelves")
+
+
+@login_required
+@require_POST
+def save_review(request, book_id):
+    """Adds a review, or changes the one you already wrote."""
+    entry = get_object_or_404(UserBook, user=request.user, book_id=book_id)
+    if not entry.can_review:
+        raise Http404("Finish the book, or mark it as not finished, before reviewing it.")
+    review = Review.objects.filter(user=request.user, book_id=book_id).first()
+    form = ReviewForm(request.POST, instance=review or Review(user=request.user, book=entry.book))
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Review saved.")
+        return redirect("book_detail", book_id=book_id)
+    return show_book(request, entry.book, review_form=form)
+
+
+@login_required
+@require_POST
+def delete_review(request, book_id):
+    get_object_or_404(Review, user=request.user, book_id=book_id).delete()
+    messages.success(request, "Review deleted.")
+    return redirect("book_detail", book_id=book_id)

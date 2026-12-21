@@ -2,6 +2,7 @@
 
 from django.conf import settings
 from django.db import models
+from django.db.models import Count, Q, Sum
 from django.utils import timezone
 
 
@@ -39,6 +40,13 @@ class Book(models.Model):
     @property
     def author_names(self):
         return ", ".join(author.name for author in self.authors.all())
+
+    def rating_summary(self):
+        """Average stars and number of ratings. Reviews without stars don't count."""
+        totals = self.reviews.aggregate(total=Sum("rating"), count=Count("rating"))
+        count = totals["count"]
+        average = totals["total"] / count / Review.PARTS_PER_STAR if count else None
+        return {"average": average, "count": count}
 
     @property
     def cover_url(self):
@@ -97,6 +105,16 @@ class UserBook(models.Model):
         self.finished_on = today if new_status == self.Status.READ else None
         self.status = new_status
 
+    def move_forward(self, pages):
+        """Move the bookmark, but never past the last page. Does not save."""
+        self.current_page += pages
+        if self.total_pages:
+            self.current_page = min(self.current_page, self.total_pages)
+
+    @property
+    def can_review(self):
+        return self.status in (self.Status.READ, self.Status.DNF)
+
     @property
     def percent(self):
         """Reading progress from 0 to 100, or None if we can't know it."""
@@ -105,3 +123,38 @@ class UserBook(models.Model):
         if not self.total_pages:
             return None
         return min(100, self.current_page * 100 // self.total_pages)
+
+
+class Review(models.Model):
+    """One reader's opinion of one book. Everyone can see it."""
+
+    PARTS_PER_STAR = 4
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reviews"
+    )
+    book = models.ForeignKey(Book, on_delete=models.CASCADE, related_name="reviews")
+    # Counted in quarter stars, 1 to 20, so 4.25 stars is 17. Whole numbers
+    # avoid rounding problems. Empty means "no rating".
+    rating = models.PositiveSmallIntegerField(null=True, blank=True)
+    text = models.TextField(blank=True)
+    has_spoilers = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "book"], name="one_review_per_user_and_book"),
+            models.CheckConstraint(
+                condition=Q(rating__isnull=True) | Q(rating__gte=1, rating__lte=20),
+                name="rating_from_1_to_20",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.user} on {self.book}"
+
+    @property
+    def stars(self):
+        return self.rating / self.PARTS_PER_STAR if self.rating else None
