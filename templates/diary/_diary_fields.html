@@ -1,13 +1,12 @@
 {# The diary form, laid out by hand. Fields that a form doesn't have are skipped. #}
 {% for error in form.non_field_errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
 
-<div class="field">
-  {{ form.book.label_tag }}
-  {{ form.book }}
-  {% for error in form.book.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
-</div>
-
-<div class="field-row">
+<div class="field-row{% if form.date %} three{% endif %}">
+  <div class="field field-book">
+    {{ form.book.label_tag }}
+    {{ form.book }}
+    {% for error in form.book.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+  </div>
   {% if form.date %}
   <div class="field">
     {{ form.date.label_tag }}

@@ -119,7 +119,8 @@ a.cover:hover { filter: brightness(1.05); }
 .detail { display: grid; grid-template-columns: auto 1fr; gap: 36px; }
 .detail > .cover { width: 190px; height: 280px; }
 .detail > .cover .cover-title { font-size: 1.4rem; }
-.description { max-width: 65ch; }
+.description { max-width: 65ch; line-height: 1.7; }
+.description p { margin: 0 0 14px; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .choices button { padding: 8px 14px; border: 1px solid var(--accent); border-radius: 9px; background: var(--field); color: var(--accent); }
 .choices button:hover { background: var(--panel); }
@@ -150,7 +151,6 @@ input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
 .entry { max-width: 65ch; padding: 14px 0; border-top: 1px solid var(--line); }
 .entry p { margin: 0 0 8px; overflow-wrap: break-word; }
 summary { cursor: pointer; color: var(--accent); }
-.diary { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 0 56px; align-items: start; }
 
 /* Streak */
 .streak { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 36px; padding: 18px 22px; background: var(--panel); border-radius: 14px; }
@@ -258,8 +258,8 @@ tbody th { font-weight: 400; }
 }
 .journal-card h2 { margin-top: 0; }
 .narrow .journal-card { margin-top: 0; }
-.diary .journal-card { position: sticky; top: 20px; }
-.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.field-row.three { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); }
 .lined textarea {
   min-height: 184px; padding: 2px 14px;
   font: 1.08rem/30px var(--serif); background-color: var(--field);
@@ -292,7 +292,48 @@ tbody th { font-weight: 400; }
 .note-edit { display: inline-block; color: var(--muted); font-size: .85rem; }
 
 @media (max-width: 640px) {
-  .diary .journal-card { position: static; }
+  .field-row.three { grid-template-columns: 1fr 1fr; }
+  .field-row.three .field-book { grid-column: 1 / -1; }
   .note { grid-template-columns: 48px minmax(0, 1fr); gap: 10px; }
   .note-body { padding: 12px 14px 10px; }
+}
+
+/* Long descriptions and quoted praise */
+.description.folded { max-height: 22em; overflow: hidden; mask-image: linear-gradient(#000 65%, transparent); }
+.read-more { margin: -4px 0 8px; }
+.praise { margin: 0 0 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--accent-soft); color: var(--muted); font: italic 1.02rem/1.6 var(--serif); }
+.praise p { margin: 0; }
+
+/* Diary page: a wide writing card, then the archive */
+.journal-card.wide .lined textarea { min-height: 214px; }
+.edit-entry { max-width: 720px; }
+.archive { margin-top: 48px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.chips a, .chip-off {
+  display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--field);
+  color: var(--ink); text-decoration: none;
+}
+.chips a:hover { border-color: var(--accent); }
+.chips a span { color: var(--muted); font-size: .8rem; }
+.chips a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.chips a[aria-current] span { color: var(--on-accent); }
+.chip-off { color: var(--star-empty); }
+.months a, .months .chip-off { min-width: 64px; justify-content: center; }
+
+.archive-month { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px 40px; align-items: start; margin-top: 24px; }
+.calendar, .day-pages h3 { margin: 0; }
+.calendar { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+.calendar h3, .day-pages h3 { margin: 0 0 14px; font: 600 1.15rem/1.2 var(--serif); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.cal-head { color: var(--muted); font-size: .75rem; }
+.cal-day { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; color: var(--star-empty); font-size: .9rem; }
+a.cal-day { color: var(--ink); text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--accent); }
+a.cal-day:hover { background: var(--field); }
+a.cal-day[aria-current] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.day-pages .note-body { margin-bottom: 14px; }
+
+@media (max-width: 720px) {
+  .archive-month { grid-template-columns: minmax(0, 1fr); }
+  .calendar { max-width: 340px; }
 }

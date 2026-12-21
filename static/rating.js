@@ -18,3 +18,18 @@ if (slider) {
   slider.addEventListener("input", update);
   update();
 }
+
+// Long descriptions start folded, with a button to open them.
+// Without JavaScript they are simply shown in full.
+const description = document.querySelector("#description");
+const readMore = document.querySelector(".read-more");
+
+if (description && readMore && description.scrollHeight > 420) {
+  description.classList.add("folded");
+  readMore.hidden = false;
+  readMore.addEventListener("click", () => {
+    const open = description.classList.toggle("folded") === false;
+    readMore.textContent = open ? "Show less" : "Read more";
+    readMore.setAttribute("aria-expanded", open);
+  });
+}

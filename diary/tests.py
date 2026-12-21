@@ -125,5 +125,46 @@ class DiaryTests(TestCase):
                 form = self.client.get(reverse("diary")).context["form"]
             self.assertEqual(form.fields["date"].initial, date(2026, 3, day))
 
+    def entry_on(self, day, text="x"):
+        return DiaryEntry.objects.create(user=self.ana, book=self.book, date=day, pages_read=1, thoughts=text)
+
+    def browse(self, **query):
+        return self.client.get(reverse("diary"), query)
+
+    def test_archive_opens_at_the_newest_month_without_listing_entries(self):
+        self.entry_on(date(2025, 3, 2), "Old spring")
+        self.entry_on(date(2026, 1, 9), "Winter")
+        self.entry_on(date(2026, 1, 9), "Winter again")
+        response = self.browse()
+        archive = response.context["archive"]
+        self.assertEqual((archive["year"], archive["month"], archive["day"]), (2026, 1, None))
+        self.assertEqual([y["count"] for y in archive["years"]], [2, 1])
+        self.assertEqual(archive["months"][0]["count"], 2)
+        self.assertNotContains(response, "Winter")
+
+    def test_choosing_a_day_shows_only_that_day(self):
+        self.entry_on(date(2026, 1, 9), "Winter")
+        self.entry_on(date(2026, 1, 10), "Next day")
+        response = self.browse(year=2026, month=1, day=9)
+        self.assertContains(response, "Winter")
+        self.assertNotContains(response, "Next day")
+
+    def test_odd_dates_in_the_address_fall_back(self):
+        self.entry_on(date(2026, 1, 9))
+        for query in ({"year": "x"}, {"year": 1990, "month": 13, "day": 99}, {"month": 2}):
+            archive = self.browse(**query).context["archive"]
+            self.assertEqual((archive["year"], archive["month"], archive["day"]), (2026, 1, None))
+
+    def test_archive_is_private(self):
+        DiaryEntry.objects.create(user=self.dan, book=self.book, date=date(2026, 1, 9), pages_read=1, thoughts="Secret")
+        self.assertEqual(self.browse(year=2026, month=1, day=9).context["archive"], {"years": []})
+
+    def test_editing_returns_to_that_day(self):
+        entry = self.entry_on(date(2026, 1, 9))
+        response = self.client.post(reverse("edit_entry", args=[entry.pk]), {
+            "book": self.book.pk, "pages_read": 2, "thoughts": "New",
+        })
+        self.assertRedirects(response, reverse("diary") + "?year=2026&month=1&day=9#archive")
+
     def test_odd_book_in_the_address_is_ignored(self):
         self.assertEqual(self.client.get(reverse("diary"), {"book": "abc"}).status_code, 200)

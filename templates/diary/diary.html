@@ -6,49 +6,73 @@
 <h1>My diary</h1>
 {% include "diary/_streak.html" %}
 
-<div class="diary">
-  <section class="journal-card" aria-labelledby="new-entry">
-    <h2 id="new-entry">{% if stats.wrote_today %}Another page for today{% else %}Tonight's page{% endif %}</h2>
-    {% if can_write %}
-      <form method="post" action="{% url 'diary' %}">
-        {% csrf_token %}
-        {% include "diary/_diary_fields.html" %}
-        <button class="button">Save to my diary</button>
-      </form>
-    {% else %}
-      <p>First, <a href="{% url 'book_list' %}">find a book</a> and put it on your “Currently reading” shelf.</p>
-    {% endif %}
-  </section>
+<section class="journal-card wide" aria-labelledby="new-entry">
+  <h2 id="new-entry">{% if stats.wrote_today %}Another page for today{% else %}Tonight's page{% endif %}</h2>
+  {% if can_write %}
+    <form method="post" action="{% url 'diary' %}">
+      {% csrf_token %}
+      {% include "diary/_diary_fields.html" %}
+      <button class="button">Save to my diary</button>
+    </form>
+  {% else %}
+    <p>First, <a href="{% url 'book_list' %}">find a book</a> and put it on your “Currently reading” shelf.</p>
+  {% endif %}
+</section>
 
-  <section aria-labelledby="entries">
-    <h2 id="entries">Pages so far</h2>
-    <p class="muted">Only you can see these.</p>
-    {% for entry in page %}
-      {% ifchanged entry.date.year entry.date.month %}<h3 class="month">{{ entry.date|date:"F Y" }}</h3>{% endifchanged %}
-      <article class="note">
-        <p class="note-date" aria-label="{{ entry.date|date:'l j F' }}">
-          <span class="note-day">{{ entry.date|date:"j" }}</span>
-          <span class="note-weekday">{{ entry.date|date:"D" }}</span>
-        </p>
-        <div class="note-body">
-          <p class="note-meta">
-            <a href="{% url 'book_detail' entry.book_id %}">{{ entry.book.title }}</a>
-            <span class="pill">{{ entry.pages_read }} page{{ entry.pages_read|pluralize }}</span>
-          </p>
-          <div class="note-text">{{ entry.thoughts|linebreaks }}</div>
-          <a class="note-edit" href="{% url 'edit_entry' entry.pk %}">Edit</a>
-        </div>
-      </article>
-    {% empty %}
-      <p class="muted">Your first page will appear here.</p>
-    {% endfor %}
-    {% if page.has_other_pages %}
-    <nav class="pages" aria-label="Pages">
-      {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">Newer</a>{% endif %}
-      <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
-      {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Older</a>{% endif %}
+<section id="archive" class="archive" aria-labelledby="archive-title">
+  <h2 id="archive-title">Pages so far</h2>
+  {% if archive.years %}
+    <p class="muted">Only you can see these. Choose a year, a month, then a day.</p>
+
+    <nav class="chips" aria-label="Years">
+      {% for y in archive.years %}
+        <a href="?year={{ y.number }}#archive"{% if y.number == archive.year %} aria-current="true"{% endif %}>{{ y.number }} <span>{{ y.count }}</span></a>
+      {% endfor %}
     </nav>
-    {% endif %}
-  </section>
-</div>
+
+    <nav class="chips months" aria-label="Months in {{ archive.year }}">
+      {% for m in archive.months %}
+        {% if m.count %}
+          <a href="?year={{ archive.year }}&amp;month={{ m.number }}#archive"{% if m.number == archive.month %} aria-current="true"{% endif %}>{{ m.name }} <span>{{ m.count }}</span></a>
+        {% else %}
+          <span class="chip-off">{{ m.name }}</span>
+        {% endif %}
+      {% endfor %}
+    </nav>
+
+    <div class="archive-month">
+      <div class="calendar">
+        <h3>{{ archive.month_name }} {{ archive.year }}</h3>
+        <div class="cal-grid">
+          {% for name in "MTWTFSS" %}<span class="cal-head" aria-hidden="true">{{ name }}</span>{% endfor %}
+          {% for week in archive.weeks %}{% for d in week %}
+            {% if not d.number %}<span></span>
+            {% elif d.count %}<a href="?year={{ archive.year }}&amp;month={{ archive.month }}&amp;day={{ d.number }}#archive" class="cal-day has-pages"{% if d.number == archive.day %} aria-current="date"{% endif %} aria-label="{{ d.number }} {{ archive.month_name }}, {{ d.count }} entr{{ d.count|pluralize:'y,ies' }}">{{ d.number }}</a>
+            {% else %}<span class="cal-day">{{ d.number }}</span>{% endif %}
+          {% endfor %}{% endfor %}
+        </div>
+      </div>
+
+      <div class="day-pages">
+        {% if archive.day %}
+          <h3>{{ archive.chosen_date|date:"l, j F Y" }}</h3>
+          {% for entry in archive.chosen %}
+            <article class="note-body">
+              <p class="note-meta">
+                <a href="{% url 'book_detail' entry.book_id %}">{{ entry.book.title }}</a>
+                <span class="pill">{{ entry.pages_read }} page{{ entry.pages_read|pluralize }}</span>
+              </p>
+              <div class="note-text">{{ entry.thoughts|linebreaks }}</div>
+              <a class="note-edit" href="{% url 'edit_entry' entry.pk %}">Edit</a>
+            </article>
+          {% endfor %}
+        {% else %}
+          <p class="muted">Days with a gold circle have pages. Choose one to read what you wrote.</p>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <p class="muted">Your first page will appear here.</p>
+  {% endif %}
+</section>
 {% endblock %}

@@ -18,7 +18,10 @@
       <p>{% include "books/_stars.html" with stars=summary.average %}
         {{ summary.average|floatformat:2 }} from {{ summary.count }} rating{{ summary.count|pluralize }}</p>
     {% endif %}
-    {% if book.description %}<div class="description">{{ book.description|markdown }}</div>{% endif %}
+    {% if book.description %}
+      <div class="description" id="description">{{ book.description|markdown }}</div>
+      <button class="link read-more" type="button" aria-controls="description" aria-expanded="false" hidden>Read more</button>
+    {% endif %}
     {% if book.openlibrary_key %}
       <p class="muted">Description and cover from <a href="https://openlibrary.org{{ book.openlibrary_key }}">Open Library</a></p>
     {% endif %}
