@@ -7,12 +7,17 @@
   <div class="cover cover-{{ book.cover_style }}" aria-hidden="true">
     <span class="cover-title">{{ book.title }}</span>
     <span class="cover-author">{{ book.author_names }}</span>
+    {% if book.cover_url %}<img src="{{ book.cover_url }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}
   </div>
 
   <div>
     <h1>{{ book.title }}</h1>
     <p class="muted">{{ book.author_names }}{% if book.first_published %}, first published {{ book.first_published }}{% endif %}</p>
-    {% if book.description %}{{ book.description|linebreaks }}{% endif %}
+    {% if book.description %}<div class="description">{{ book.description|linebreaks }}</div>{% endif %}
+
+    {% if book.openlibrary_key %}
+      <p class="muted">Description and cover from <a href="https://openlibrary.org{{ book.openlibrary_key }}">Open Library</a></p>
+    {% endif %}
 
     {% if user.is_authenticated %}
       <h2>{% if entry %}Your shelf{% else %}Add to a shelf{% endif %}</h2>

@@ -7,6 +7,7 @@ from django.utils import timezone
 
 class Author(models.Model):
     name = models.CharField(max_length=200, db_index=True)
+    openlibrary_key = models.CharField(max_length=50, unique=True, null=True, blank=True)
 
     class Meta:
         ordering = ["name"]
@@ -21,8 +22,13 @@ class Book(models.Model):
     authors = models.ManyToManyField(Author, related_name="books")
     first_published = models.SmallIntegerField(null=True, blank=True)
     description = models.TextField(blank=True)
-    # Filled in by the Open Library import in phase 2.
+
+    # Filled in by the import_openlibrary command.
     openlibrary_key = models.CharField(max_length=50, unique=True, null=True, blank=True)
+    subjects = models.TextField(blank=True)
+    cover_id = models.BigIntegerField(null=True, blank=True)
+    # How many Open Library readers rated or shelved it. Used for sorting.
+    popularity = models.PositiveIntegerField(default=0, db_index=True)
 
     class Meta:
         ordering = ["title", "id"]
@@ -33,6 +39,13 @@ class Book(models.Model):
     @property
     def author_names(self):
         return ", ".join(author.name for author in self.authors.all())
+
+    @property
+    def cover_url(self):
+        # default=false: answer "not found" instead of sending a blank image.
+        if self.cover_id:
+            return f"https://covers.openlibrary.org/b/id/{self.cover_id}-L.jpg?default=false"
+        return ""
 
     @property
     def cover_style(self):

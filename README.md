@@ -1,4 +1,4 @@
-# Reading app: phase 1
+# Reading app
 
 Accounts, 200 sample books, and four shelves: currently reading, want to read,
 read, and did not finish.
@@ -55,6 +55,27 @@ On Linux, also run `sudo apt install unixodbc`. If the error mentions
 If it can't connect, check that the SQL Server service is running and that
 TCP/IP is enabled in SQL Server Configuration Manager.
 
+## Import books from Open Library
+
+1. From https://openlibrary.org/developers/dumps download the **works**,
+   **authors**, **ratings** and **reading log** files into one folder. Don't
+   unzip them.
+2. Create the new columns:
+
+       python manage.py migrate
+
+3. Do a trial run with part of the works file:
+
+       python manage.py import_openlibrary "C:\path\to\folder" --quick
+
+4. If the books look right on the site, run it in full:
+
+       python manage.py import_openlibrary "C:\path\to\folder"
+
+It keeps the 75,000 most popular books that have a description. Change that
+with `--limit 50000`. You can stop it and run it again: books that are already
+in the database are skipped.
+
 ## Where things are
 
 | Path | What it does |
@@ -84,6 +105,4 @@ Follow one click through the code: the button in
 
 - Password reset by email. Until then, reset one with
   `python manage.py changepassword <username>`.
-- Real covers and descriptions, which arrive with the Open Library import in
-  phase 2.
 - Settings for a public website. This setup is for your own computer.

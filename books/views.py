@@ -17,19 +17,24 @@ BOOKS_PER_PAGE = 24
 def home(request):
     if request.user.is_authenticated:
         return redirect("my_shelves")
-    books = Book.objects.prefetch_related("authors")[:6]
+    books = Book.objects.order_by("-popularity", "title", "id").prefetch_related("authors")[:6]
     return render(request, "books/home.html", {"books": books})
 
 
 def book_list(request):
     query = request.GET.get("q", "").strip()
     # prefetch_related loads all authors in one extra query, not one per book.
-    books = Book.objects.prefetch_related("authors")
+    # defer: descriptions are long, and this page doesn't show them.
+    books = (
+        Book.objects.order_by("-popularity", "title", "id")
+        .prefetch_related("authors")
+        .defer("description", "subjects")
+    )
     if query:
-        # distinct() because a book with two matching authors would appear twice.
-        books = books.filter(
-            Q(title__icontains=query) | Q(authors__name__icontains=query)
-        ).distinct()
+        # A subquery (WHERE id IN ...) instead of a join, so a book with two
+        # matching authors appears only once.
+        by_author = Book.authors.through.objects.filter(author__name__icontains=query)
+        books = books.filter(Q(title__icontains=query) | Q(pk__in=by_author.values("book_id")))
     page = Paginator(books, BOOKS_PER_PAGE).get_page(request.GET.get("page"))
     return render(request, "books/book_list.html", {"page": page, "query": query})
 

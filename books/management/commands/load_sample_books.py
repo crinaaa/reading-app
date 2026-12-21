@@ -20,9 +20,12 @@ class Command(BaseCommand):
         added = 0
         with open(DATA_FILE, encoding="utf-8", newline="") as file:
             for row in csv.DictReader(file, delimiter="|"):
-                author, _ = Author.objects.get_or_create(name=row["author"])
-                if Book.objects.filter(title=row["title"], authors=author).exists():
+                same_title = Book.objects.filter(title__iexact=row["title"])
+                if same_title.filter(authors__name__iexact=row["author"]).exists():
                     continue
+                author = Author.objects.filter(name=row["author"]).first()
+                if author is None:
+                    author = Author.objects.create(name=row["author"])
                 book = Book.objects.create(
                     title=row["title"], first_published=int(row["year"])
                 )

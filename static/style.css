@@ -67,11 +67,14 @@ input:not([type=hidden]) {
 
 /* Books */
 .cover {
+  position: relative;
   display: flex; flex-direction: column; justify-content: space-between;
   width: 128px; height: 188px; padding: 14px 12px 12px 18px; overflow: hidden;
   border-radius: 2px 5px 5px 2px; color: #fff; text-decoration: none;
   box-shadow: inset 7px 0 0 rgb(0 0 0 / .18), 0 3px 7px rgb(0 0 0 / .22);
 }
+/* The photo sits on top. If it fails to load, the coloured cover shows. */
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 a.cover:hover { filter: brightness(1.12); }
 .cover-title { font: 600 1rem/1.2 var(--serif); overflow-wrap: break-word; }
 .cover-author { font-size: .78rem; line-height: 1.25; }
@@ -105,6 +108,7 @@ a.cover:hover { filter: brightness(1.12); }
 .detail { display: grid; grid-template-columns: auto 1fr; gap: 36px; }
 .detail > .cover { width: 190px; height: 280px; }
 .detail > .cover .cover-title { font-size: 1.4rem; }
+.description { max-width: 65ch; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .choices button { padding: 8px 14px; border: 1px solid var(--accent); border-radius: 5px; background: var(--field); color: var(--accent); }
 .choices button:hover { background: #cfe3dd; }
