@@ -1,0 +1,118 @@
+/* Change these variables to restyle the whole app. */
+:root {
+  --page: #e9eeec;
+  --ink: #18312f;
+  --muted: #4d6562;
+  --line: #b9c7c3;
+  --field: #ffffff;
+  --accent: #0c5c56;
+  --error: #a3202f;
+  --plank: #a87545;
+  --plank-edge: #7d532d;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+main.wrap { padding-top: 32px; padding-bottom: 64px; }
+.narrow { max-width: 420px; }
+
+h1, h2 { font-family: var(--serif); line-height: 1.2; text-wrap: balance; }
+h1 { font-size: 2.1rem; margin: 0 0 16px; }
+h2 { font-size: 1.3rem; margin: 32px 0 12px; }
+a { color: var(--accent); }
+.muted, .help { color: var(--muted); }
+
+/* Header */
+.site-header { background: var(--ink); }
+.site-header nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; padding-top: 14px; padding-bottom: 14px; }
+.site-header a, .site-header .link { color: #fff; text-decoration: none; }
+.site-header a:hover, .site-header .link:hover { text-decoration: underline; }
+.site-header .brand { font: 600 1.2rem var(--serif); }
+.push { margin-left: auto; }
+
+/* Buttons, forms and messages */
+button, input { font: inherit; }
+button { cursor: pointer; }
+.button, .search button {
+  display: inline-block; padding: 9px 18px; border: 0; border-radius: 5px;
+  background: var(--accent); color: #fff; text-decoration: none;
+}
+.button:hover, .search button:hover { background: var(--ink); }
+.link { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; }
+:focus-visible { outline: 3px solid #e0a21b; outline-offset: 2px; }
+
+input:not([type=hidden]) {
+  width: 100%; padding: 9px 11px; border: 1px solid var(--muted);
+  border-radius: 5px; background: var(--field); color: var(--ink);
+}
+.field { margin-bottom: 18px; }
+.field label { display: block; margin-bottom: 4px; font-weight: 600; }
+.help { margin-top: 4px; font-size: .875rem; }
+.help ul { margin: 0; padding-left: 18px; }
+.error { margin: 4px 0; color: var(--error); font-weight: 600; }
+.message { margin: 0 0 24px; padding: 10px 14px; background: #cfe3dd; border-radius: 5px; }
+
+.search { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 20px; }
+.search label { width: 100%; font-weight: 600; }
+.search input { flex: 1; min-width: 0; max-width: 420px; }
+
+/* Books */
+.cover {
+  display: flex; flex-direction: column; justify-content: space-between;
+  width: 128px; height: 188px; padding: 14px 12px 12px 18px; overflow: hidden;
+  border-radius: 2px 5px 5px 2px; color: #fff; text-decoration: none;
+  box-shadow: inset 7px 0 0 rgb(0 0 0 / .18), 0 3px 7px rgb(0 0 0 / .22);
+}
+a.cover:hover { filter: brightness(1.12); }
+.cover-title { font: 600 1rem/1.2 var(--serif); overflow-wrap: break-word; }
+.cover-author { font-size: .78rem; line-height: 1.25; }
+.cover-0 { background: #1f4e79; }
+.cover-1 { background: #8a2f3c; }
+.cover-2 { background: #2f6b46; }
+.cover-3 { background: #5b3f7a; }
+.cover-4 { background: #8a4b12; }
+.cover-5 { background: #35495a; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 26px 20px; }
+.pages { display: flex; gap: 20px; margin-top: 32px; }
+
+/* A shelf: covers stand on a plank and scroll sideways when it is full. */
+.shelf {
+  display: flex; align-items: flex-end; gap: 14px; min-height: 72px;
+  padding: 8px 14px 0; overflow-x: auto;
+  border-bottom: 13px solid var(--plank); box-shadow: 0 4px 0 var(--plank-edge);
+}
+.shelf .cover { flex: none; }
+.shelf-progress { width: 128px; margin-bottom: 6px; font-size: .85rem; }
+.shelf-progress progress { display: block; width: 100%; height: 7px; accent-color: var(--accent); }
+.empty { margin: 0 0 14px; color: var(--muted); }
+.count { color: var(--muted); font-weight: 400; }
+
+/* Home and book pages */
+.intro { max-width: 620px; margin-bottom: 40px; font-size: 1.1rem; }
+.intro h1 { font-size: clamp(2rem, 6vw, 3rem); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+
+.detail { display: grid; grid-template-columns: auto 1fr; gap: 36px; }
+.detail > .cover { width: 190px; height: 280px; }
+.detail > .cover .cover-title { font-size: 1.4rem; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choices button { padding: 8px 14px; border: 1px solid var(--accent); border-radius: 5px; background: var(--field); color: var(--accent); }
+.choices button:hover { background: #cfe3dd; }
+.choices button[aria-pressed=true] { background: var(--accent); color: #fff; }
+.progress-form { max-width: 260px; margin-bottom: 28px; }
+
+@media (max-width: 640px) {
+  .detail { grid-template-columns: 1fr; gap: 24px; }
+  .detail > .cover { width: 128px; height: 188px; }
+  .detail > .cover .cover-title { font-size: 1rem; }
+}

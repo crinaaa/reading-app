@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}My shelves{% endblock %}
+
+{% block content %}
+<h1>My shelves</h1>
+{% for shelf in shelves %}
+<section aria-labelledby="shelf-{{ shelf.code }}">
+  <h2 id="shelf-{{ shelf.code }}">{{ shelf.label }} <span class="count">{{ shelf.entries|length }}</span></h2>
+  <div class="shelf">
+    {% for entry in shelf.entries %}
+      <div class="shelf-item">
+        {% if shelf.code == "reading" and entry.percent is not None %}
+          <div class="shelf-progress">
+            <span>{{ entry.percent }}%</span>
+            <progress max="100" value="{{ entry.percent }}" aria-label="Progress in {{ entry.book.title }}"></progress>
+          </div>
+        {% endif %}
+        {% include "books/_cover.html" with book=entry.book %}
+      </div>
+    {% empty %}
+      <p class="empty">Empty for now. <a href="{% url 'book_list' %}">Find a book</a></p>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

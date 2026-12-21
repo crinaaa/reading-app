@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="intro">
+  <h1>Keep track of every book you read</h1>
+  <p>Put books on your shelves: reading now, want to read, read, or did not finish.</p>
+  <p class="actions">
+    <a class="button" href="{% url 'signup' %}">Create an account</a>
+    <a href="{% url 'book_list' %}">Look at the books</a>
+  </p>
+</section>
+<div class="shelf">
+  {% for book in books %}{% include "books/_cover.html" %}{% endfor %}
+</div>
+{% endblock %}

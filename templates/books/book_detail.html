@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}{{ book.title }}{% endblock %}
+
+{% block content %}
+<article class="detail">
+  <div class="cover cover-{{ book.cover_style }}" aria-hidden="true">
+    <span class="cover-title">{{ book.title }}</span>
+    <span class="cover-author">{{ book.author_names }}</span>
+  </div>
+
+  <div>
+    <h1>{{ book.title }}</h1>
+    <p class="muted">{{ book.author_names }}{% if book.first_published %}, first published {{ book.first_published }}{% endif %}</p>
+    {% if book.description %}{{ book.description|linebreaks }}{% endif %}
+
+    {% if user.is_authenticated %}
+      <h2>{% if entry %}Your shelf{% else %}Add to a shelf{% endif %}</h2>
+      <form class="choices" method="post" action="{% url 'set_status' book.pk %}">
+        {% csrf_token %}
+        {% for code, label in statuses %}
+          <button name="status" value="{{ code }}" aria-pressed="{% if entry.status == code %}true{% else %}false{% endif %}">{{ label }}</button>
+        {% endfor %}
+      </form>
+
+      {% if entry %}
+        {% if entry.started_on or entry.finished_on %}
+          <p class="muted">
+            {% if entry.started_on %}Started {{ entry.started_on }}.{% endif %}
+            {% if entry.finished_on %}Finished {{ entry.finished_on }}.{% endif %}
+          </p>
+        {% endif %}
+
+        {% if entry.status == "reading" or entry.status == "dnf" %}
+          <h2>Progress</h2>
+          <form class="progress-form" method="post" action="{% url 'update_progress' book.pk %}">
+            {% csrf_token %}
+            {% include "_fields.html" %}
+            <button class="button">Save progress</button>
+          </form>
+        {% endif %}
+
+        <form method="post" action="{% url 'remove_book' book.pk %}">
+          {% csrf_token %}
+          <button class="link">Remove from my shelves</button>
+        </form>
+      {% endif %}
+    {% else %}
+      <p><a class="button" href="{% url 'login' %}?next={{ request.path|urlencode }}">Log in to shelve this book</a></p>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}
