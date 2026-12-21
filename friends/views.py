@@ -90,7 +90,9 @@ def remove_friendship(request, username):
 def ratings_for(user, book_ids):
     """Book id -> stars for every book in the library. None means not rated."""
     ratings = dict.fromkeys(book_ids)
-    for review in Review.objects.filter(user=user, rating__isnull=False).only("book_id", "rating"):
+    reviews = Review.objects.filter(user=user, rating__isnull=False)
+    # Oldest first, so the newest rating of a book is the one that stays.
+    for review in reviews.order_by("created_at", "id").only("book_id", "rating"):
         if review.book_id in ratings:
             ratings[review.book_id] = review.stars
     return ratings

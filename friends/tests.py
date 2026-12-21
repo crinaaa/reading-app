@@ -111,7 +111,9 @@ class FriendTests(TestCase):
 
     def test_comparison_page(self):
         self.befriend(self.ana, self.dan)
-        self.shelve(self.ana, "Dune", rating=20)
+        self.shelve(self.ana, "Dune", rating=4)
+        # A newer review replaces the first rating in the comparison.
+        Review.objects.create(user=self.ana, book=Book.objects.get(), rating=20)
         self.shelve(self.dan, "Dune", rating=16)
         self.shelve(self.ana, "Emma")
         self.shelve(self.dan, "It", rating=8)

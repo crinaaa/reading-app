@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load formatting static %}
 
 {% block title %}{{ book.title }}{% endblock %}
 
@@ -18,7 +18,7 @@
       <p>{% include "books/_stars.html" with stars=summary.average %}
         {{ summary.average|floatformat:2 }} from {{ summary.count }} rating{{ summary.count|pluralize }}</p>
     {% endif %}
-    {% if book.description %}<div class="description">{{ book.description|linebreaks }}</div>{% endif %}
+    {% if book.description %}<div class="description">{{ book.description|markdown }}</div>{% endif %}
     {% if book.openlibrary_key %}
       <p class="muted">Description and cover from <a href="https://openlibrary.org{{ book.openlibrary_key }}">Open Library</a></p>
     {% endif %}
@@ -54,18 +54,14 @@
         {% endif %}
 
         {% if entry.can_review %}
-          <h2>Your review</h2>
-          <form class="review-form" method="post" action="{% url 'save_review' book.pk %}">
-            {% csrf_token %}
-            {% include "_fields.html" with form=review_form %}
-            <button class="button">Save review</button>
-          </form>
-          {% if review_form.instance.pk %}
-            <form method="post" action="{% url 'delete_review' book.pk %}">
+          <details class="add-review"{% if not has_reviewed or review_form.errors %} open{% endif %}>
+            <summary>{% if has_reviewed %}Add another review{% else %}Add a review{% endif %}</summary>
+            <form class="review-form" method="post" action="{% url 'add_review' book.pk %}">
               {% csrf_token %}
-              <button class="link">Delete my review</button>
+              {% include "_fields.html" with form=review_form %}
+              <button class="button">Save review</button>
             </form>
-          {% endif %}
+          </details>
         {% endif %}
 
         <form class="remove" method="post" action="{% url 'remove_book' book.pk %}">
@@ -82,7 +78,8 @@
       <section class="entry">
         <p><strong>{{ review.user.username }}</strong>
           {% if review.rating %}{% include "books/_stars.html" with stars=review.stars %}{% endif %}
-          <span class="muted">{{ review.updated_at|date }}</span></p>
+          <span class="muted">{{ review.created_at|date }}</span>
+          {% if review.user_id == user.pk %}<a href="{% url 'edit_review' review.pk %}">Edit</a>{% endif %}</p>
         {% if review.text and review.has_spoilers %}
           <details><summary>Contains spoilers. Show anyway</summary>{{ review.text|linebreaks }}</details>
         {% else %}

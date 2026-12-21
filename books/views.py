@@ -54,9 +54,9 @@ def show_book(request, book, progress_form=None, review_form=None):
         entry = UserBook.objects.filter(user=request.user, book=book).first()
         context["entry"] = entry
         if entry:
-            review = Review.objects.filter(user=request.user, book=book).first()
             context["progress_form"] = progress_form or ProgressForm(instance=entry)
-            context["review_form"] = review_form or ReviewForm(instance=review)
+            context["review_form"] = review_form or ReviewForm()
+            context["has_reviewed"] = book.reviews.filter(user=request.user).exists()
     return render(request, "books/book_detail.html", context)
 
 
@@ -125,13 +125,11 @@ def remove_book(request, book_id):
 
 @login_required
 @require_POST
-def save_review(request, book_id):
-    """Adds a review, or changes the one you already wrote."""
+def add_review(request, book_id):
     entry = get_object_or_404(UserBook, user=request.user, book_id=book_id)
     if not entry.can_review:
         raise Http404("Finish the book, or mark it as not finished, before reviewing it.")
-    review = Review.objects.filter(user=request.user, book_id=book_id).first()
-    form = ReviewForm(request.POST, instance=review or Review(user=request.user, book=entry.book))
+    form = ReviewForm(request.POST, instance=Review(user=request.user, book=entry.book))
     if form.is_valid():
         form.save()
         messages.success(request, "Review saved.")
@@ -140,8 +138,21 @@ def save_review(request, book_id):
 
 
 @login_required
+def edit_review(request, review_id):
+    # Looking it up through request.user means you can only edit your own.
+    review = get_object_or_404(request.user.reviews.select_related("book"), pk=review_id)
+    form = ReviewForm(request.POST or None, instance=review)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Review updated.")
+        return redirect("book_detail", book_id=review.book_id)
+    return render(request, "books/edit_review.html", {"form": form, "review": review})
+
+
+@login_required
 @require_POST
-def delete_review(request, book_id):
-    get_object_or_404(Review, user=request.user, book_id=book_id).delete()
+def delete_review(request, review_id):
+    review = get_object_or_404(request.user.reviews, pk=review_id)
+    review.delete()
     messages.success(request, "Review deleted.")
-    return redirect("book_detail", book_id=book_id)
+    return redirect("book_detail", book_id=review.book_id)

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Edit review{% endblock %}
+
+{% block content %}
+<div class="narrow">
+  <h1>Your review of {{ review.book.title }}</h1>
+  <p class="muted">Written {{ review.created_at|date }}</p>
+  <form method="post">
+    {% csrf_token %}
+    {% include "_fields.html" %}
+    <button class="button">Save changes</button>
+    <a href="{% url 'book_detail' review.book_id %}">Cancel</a>
+  </form>
+  <form class="remove" method="post" action="{% url 'delete_review' review.pk %}">
+    {% csrf_token %}
+    <button class="link">Delete this review</button>
+    <p class="muted">This can't be undone.</p>
+  </form>
+</div>
+<script src="{% static 'rating.js' %}"></script>
+{% endblock %}

@@ -2,7 +2,7 @@
 
 from django.conf import settings
 from django.db import models
-from django.db.models import Count, Q, Sum
+from django.db.models import Q
 from django.utils import timezone
 
 
@@ -42,10 +42,18 @@ class Book(models.Model):
         return ", ".join(author.name for author in self.authors.all())
 
     def rating_summary(self):
-        """Average stars and number of ratings. Reviews without stars don't count."""
-        totals = self.reviews.aggregate(total=Sum("rating"), count=Count("rating"))
-        count = totals["count"]
-        average = totals["total"] / count / Review.PARTS_PER_STAR if count else None
+        """Average stars and number of readers who rated the book.
+
+        A reader can review a book many times, for example after reading it
+        again. Only their newest rating counts, so nobody counts twice.
+        """
+        # Oldest first: in a dictionary, a later rating replaces an earlier one.
+        newest = dict(
+            self.reviews.filter(rating__isnull=False).order_by("created_at", "id")
+            .values_list("user_id", "rating")
+        )
+        count = len(newest)
+        average = sum(newest.values()) / count / Review.PARTS_PER_STAR if count else None
         return {"average": average, "count": count}
 
     @property
@@ -126,7 +134,10 @@ class UserBook(models.Model):
 
 
 class Review(models.Model):
-    """One reader's opinion of one book. Everyone can see it."""
+    """One reader's opinion of a book. Everyone can see it.
+
+    There can be several for the same book, one for each time they read it.
+    """
 
     PARTS_PER_STAR = 4
 
@@ -143,9 +154,8 @@ class Review(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ["-updated_at"]
+        ordering = ["-created_at", "-id"]
         constraints = [
-            models.UniqueConstraint(fields=["user", "book"], name="one_review_per_user_and_book"),
             models.CheckConstraint(
                 condition=Q(rating__isnull=True) | Q(rating__gte=1, rating__lte=20),
                 name="rating_from_1_to_20",

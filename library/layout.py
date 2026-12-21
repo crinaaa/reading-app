@@ -25,10 +25,10 @@ LETTER_WIDTH = 0.55  # average letter width, as a part of the font size
 DECORATION_WIDTH = 96
 DECORATIONS = ["plant", "cat", "lamp"]
 
-# Dark enough for white titles.
+# Soft colours, light enough for dark titles.
 COLOURS = [
-    "#8a2f3c", "#9c4a1a", "#7a5a12", "#4f6b2a", "#2f6b46",
-    "#1d6a6a", "#1f4e79", "#3d4a8a", "#5b3f7a", "#7d3565",
+    "#e9b3bd", "#f2c3a7", "#f1dc9f", "#d3dba0", "#b7d3ab",
+    "#a8d3c4", "#abcfe2", "#b8c0e6", "#cfb9e3", "#e2b5d2",
 ]
 
 
