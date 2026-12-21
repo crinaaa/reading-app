@@ -3,6 +3,9 @@ Settings for the reading app.
 
 Anything that differs between computers (passwords, database choice) lives in
 a file named .env, which is never committed to Git. See .env.example.
+
+On Azure there is no .env file. The same names are set as environment
+variables in the Azure portal instead. See DEPLOY.md.
 """
 
 import os
@@ -12,9 +15,14 @@ from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env")
+# READING_ENV picks another file, such as .env.azure, for one terminal session.
+load_dotenv(BASE_DIR / os.getenv("READING_ENV", ".env"))
 
-DEBUG = os.getenv("DEBUG", "true").lower() == "true"
+# Azure sets WEBSITE_HOSTNAME, for example reading-app.azurewebsites.net.
+AZURE_HOST = os.getenv("WEBSITE_HOSTNAME", "")
+
+# Off by default on Azure, so a missing setting can never expose debug pages.
+DEBUG = os.getenv("DEBUG", "false" if AZURE_HOST else "true").lower() == "true"
 
 SECRET_KEY = os.getenv("SECRET_KEY", "")
 if not SECRET_KEY:
@@ -23,6 +31,9 @@ if not SECRET_KEY:
     SECRET_KEY = "dev-only-key-do-not-use-on-a-real-site"
 
 ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "").split(",") if h.strip()]
+if AZURE_HOST:
+    ALLOWED_HOSTS.append(AZURE_HOST)
+CSRF_TRUSTED_ORIGINS = [f"https://{host}" for host in ALLOWED_HOSTS if "." in host]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -40,6 +51,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Serves the CSS, JavaScript and pictures in static/ quickly and with caching.
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -86,9 +99,18 @@ if DB_ENGINE == "sqlserver":
             "OPTIONS": {
                 # This driver is installed by pip, so there is no ODBC setup.
                 "python_driver": "mssql_python",
-                # A local SQL Server uses a self-signed certificate. Remove
-                # this when the database is on another machine.
-                "extra_params": "TrustServerCertificate=yes",
+                # A local SQL Server uses a self-signed certificate, so we trust
+                # it. Azure has a real certificate, so there we check it.
+                "extra_params": (
+                    "TrustServerCertificate=yes"
+                    if os.getenv("DB_TRUST_SERVER_CERTIFICATE", "true").lower() == "true"
+                    else "Encrypt=yes;TrustServerCertificate=no"
+                ),
+                # A free Azure database sleeps when unused and takes up to a
+                # minute to wake up. Keep trying for that long.
+                "connection_timeout": 30,
+                "connection_retries": 6,
+                "connection_retry_backoff_time": 10,
             },
         }
     }
@@ -125,8 +147,41 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
-# Downloaded book covers are kept here. Safe to delete: they download again.
-MEDIA_ROOT = BASE_DIR / "media"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+# collectstatic copies everything here for the live site.
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    # On the live site, file names get a fingerprint (style.3f2a1b.css), so
+    # browsers can keep them for a long time and still see every change.
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        if DEBUG
+        else "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    },
+}
+
+# Downloaded book covers are kept here. Safe to delete: they download again.
+# On Azure this is /home/media, the folder that survives restarts.
+MEDIA_ROOT = Path(os.getenv("MEDIA_ROOT", BASE_DIR / "media"))
+
+# --- Live site security ------------------------------------------------------
+if not DEBUG:
+    # Azure handles HTTPS and tells Django about it with this header.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True  # log-in cookies only travel over HTTPS
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30  # browsers stick to HTTPS for 30 days
+    SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT", "true").lower() == "true"
+    # Azure checks the app with plain HTTP from inside, so don't redirect that.
+    SECURE_REDIRECT_EXEMPT = [r"^robots933456\.txt$"]
+
+# Errors go to the console, which is Azure's "Log stream".
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["console"], "level": "WARNING"},
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

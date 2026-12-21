@@ -77,6 +77,10 @@ It keeps the 75,000 most popular books that have a description. Change that
 with `--limit 50000`. You can stop it and run it again: books that are already
 in the database are skipped.
 
+## Put it online
+
+See [DEPLOY.md](DEPLOY.md) for hosting on Azure.
+
 ## Where things are
 
 | Path | What it does |
