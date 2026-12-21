@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "accounts",
     "books",
     "diary",
+    "library",
 ]
 
 MIDDLEWARE = [

@@ -1,7 +1,7 @@
 # Reading app
 
-Accounts, four shelves, reading progress, quarter-star ratings, reviews, and a
-private reading diary that keeps your streak.
+Accounts, four shelves, reading progress, quarter-star ratings, reviews, a private
+reading diary that keeps your streak, and a drawing of your library.
 
 ## Run it
 
@@ -86,6 +86,7 @@ in the database are skipped.
 | `templates/` | The HTML |
 | `static/style.css` | The look |
 | `diary/` | Diary entries and streaks. `streaks.py` is a good short read |
+| `library/` | The bookcase drawing. `layout.py` decides where each book goes |
 | `accounts/` | Sign up, log in, settings |
 | `config/settings.py` | Settings, including the database |
 

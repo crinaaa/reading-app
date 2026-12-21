@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}My library{% endblock %}
+
+{% block content %}
+<h1>My library</h1>
+<div class="library">
+  <div>
+    <nav class="sorts" aria-label="Sort books by">
+      <span>Sort by</span>
+      {% for code, label in sorts %}
+        <a href="?sort={{ code }}"{% if code == sort %} aria-current="true"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    {% for case in cases %}{% include "library/_bookcase.html" %}{% endfor %}
+  </div>
+
+  <aside>
+    {% if not read_count and not reading %}
+      <h2>Your bookcase is waiting</h2>
+      <p>Books appear here when you start reading them.</p>
+      <p><a class="button" href="{% url 'book_list' %}">Find a book</a></p>
+    {% else %}
+      <dl class="totals">
+        <div><dt>Books read</dt><dd>{{ read_count }}</dd></div>
+        <div><dt>This year</dt><dd>{{ read_this_year }}</dd></div>
+        <div><dt>Pages in my diary</dt><dd>{{ pages }}</dd></div>
+      </dl>
+
+      {% if reading %}
+        <h2>Reading now</h2>
+        {% for entry in reading %}
+          <div class="entry">
+            <p><a href="{% url 'book_detail' entry.book_id %}">{{ entry.book.title }}</a></p>
+            {% if entry.percent is not None %}
+              <progress max="100" value="{{ entry.percent }}" aria-label="Progress in {{ entry.book.title }}"></progress>
+              <p class="muted">Page {{ entry.current_page }} of {{ entry.total_pages }}, {{ entry.percent }}%</p>
+            {% else %}
+              <p class="muted">Add the number of pages to see your progress.</p>
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <p class="muted">Longer books are thicker. A ribbon marks a book you're still reading, and it gets longer as you go.</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

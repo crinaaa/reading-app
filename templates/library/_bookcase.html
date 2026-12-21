@@ -1,0 +1,47 @@
+{# One bookcase. Needs case (a list of shelves) and layout (the measurements). #}
+<svg class="bookcase" viewBox="0 0 {{ layout.CASE_WIDTH }} {{ layout.CASE_HEIGHT }}" role="group" aria-label="Bookcase">
+  <rect class="wood" width="{{ layout.CASE_WIDTH }}" height="{{ layout.CASE_HEIGHT }}" rx="5"/>
+  <rect class="back" x="{{ layout.SIDE }}" y="{{ layout.SIDE }}" width="{{ layout.SHELF_WIDTH }}" height="{{ layout.CASE_HEIGHT }}"/>
+  {% for shelf in case %}
+    {% if shelf.decoration == "plant" %}
+      <g transform="translate({{ shelf.decoration_x }} {{ shelf.y }})">
+        <g class="leaf">
+          <path d="M48-38C40-70 26-88 12-92C14-68 26-48 48-38Z"/>
+          <path d="M48-38C46-76 52-102 60-114C70-90 66-62 48-38Z"/>
+          <path d="M48-38C58-64 72-78 88-80C86-58 72-42 48-38Z"/>
+        </g>
+        <path class="pot" d="M28-40H68L62 0H34Z"/><rect class="pot-rim" x="24" y="-46" width="48" height="10" rx="2"/>
+      </g>
+    {% elif shelf.decoration == "cat" %}
+      <g class="cat" transform="translate({{ shelf.decoration_x }} {{ shelf.y }})">
+        <path d="M4 0C-2-30 22-46 46-44C74-42 92-24 90 0Z"/>
+        <path d="M8 0C4-12 6-24 12-30L11-44L23-35C27-36 31-36 35-35L46-43L45-28C51-20 50-8 46 0Z"/>
+        <path class="cat-line" d="M16-18Q20-14 24-18M32-18Q36-14 40-18M26-11L28-9L30-11M88-6C78-14 64-12 54-5"/>
+      </g>
+    {% elif shelf.decoration == "lamp" %}
+      <g transform="translate({{ shelf.decoration_x }} {{ shelf.y }})">
+        <circle class="glow" cx="48" cy="-62" r="46"/>
+        <path class="lamp-base" d="M45-60H51V-8H64V0H32V-8H45Z"/>
+        <path class="shade" d="M32-100H64L80-54H16Z"/>
+      </g>
+    {% endif %}
+
+    {% for spine in shelf.spines %}
+      <a class="spine" href="{% url 'book_detail' spine.book_id %}" aria-label="{{ spine.title }}{% if spine.ribbon %} (reading now){% endif %}">
+        <title>{{ spine.title }}</title>
+        <rect x="{{ spine.x }}" y="{{ spine.y }}" width="{{ spine.width }}" height="{{ spine.height }}" rx="2" fill="{{ spine.fill }}"/>
+        {% if spine.bands %}
+          <path class="bands" d="M{{ spine.x }} {{ spine.y|add:6 }}h{{ spine.width }}m0 4h-{{ spine.width }}M{{ spine.x }} {{ shelf.y|add:-6 }}h{{ spine.width }}m0-4h-{{ spine.width }}"/>
+        {% endif %}
+        <g transform="translate({{ spine.middle_x }} {{ spine.middle_y }}) rotate(90)" font-size="{{ spine.font_size }}">
+          {% for line, offset in spine.placed_lines %}<text y="{{ offset }}">{{ line }}</text>{% endfor %}
+        </g>
+        {% if spine.ribbon %}
+          <path class="ribbon" d="M{{ spine.ribbon_x }} {{ spine.y|add:-5 }}h6v{{ spine.ribbon }}l-3-4l-3 4z"/>
+        {% endif %}
+      </a>
+    {% endfor %}
+    <rect class="wood" y="{{ shelf.y }}" width="{{ layout.CASE_WIDTH }}" height="{{ layout.PLANK }}"/>
+    <rect class="shadow" x="{{ layout.SIDE }}" y="{{ shelf.y|add:9 }}" width="{{ layout.SHELF_WIDTH }}" height="3"/>
+  {% endfor %}
+</svg>
