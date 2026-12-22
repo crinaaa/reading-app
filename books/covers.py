@@ -56,17 +56,17 @@ def save(path, data):
 # Browsers may keep a cover for 30 days without asking again.
 @cache_control(public=True, max_age=60 * 60 * 24 * 30)
 def cover(request, cover_id, size):
-    # Only covers of books in our database, so nobody can use us to fetch others.
-    if not Book.objects.filter(cover_id=cover_id).exists():
-        raise Http404("No book has this cover.")
-
     folder = cover_folder()
     image = folder / f"{cover_id}-{size}.jpg"
     missing = folder / f"{cover_id}-{size}.missing"
 
+    # A saved cover is sent straight away, without asking the database anything.
     if not image.exists():
         if missing.exists():
             raise Http404("Open Library has no image for this cover.")
+        # Only covers of books in our database, so nobody can use us to fetch others.
+        if not Book.objects.filter(cover_id=cover_id).exists():
+            raise Http404("No book has this cover.")
         try:
             data = download(cover_id, size)
         except (HTTPError, URLError, TimeoutError, OSError):

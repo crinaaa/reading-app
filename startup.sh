@@ -14,4 +14,7 @@ python manage.py collectstatic --noinput
 python manage.py migrate --noinput
 
 # gunicorn is the web server that runs Django on the live site.
-exec gunicorn config.wsgi --bind=0.0.0.0:"${PORT:-8000}" --workers=2 --timeout=120 --access-logfile=-
+# Threads let a worker serve other pages while one request waits on the
+# network, for example a cover downloading from Open Library.
+exec gunicorn config.wsgi --bind=0.0.0.0:"${PORT:-8000}" --workers=2 --threads=4 \
+    --worker-class=gthread --timeout=120 --access-logfile=-

@@ -97,6 +97,11 @@ if DB_ENGINE == "sqlserver":
             # Leave DB_USER empty to log in with your Windows account.
             "USER": os.getenv("DB_USER", ""),
             "PASSWORD": os.getenv("DB_PASSWORD", ""),
+            # Keep each connection open for a while instead of logging in again
+            # on every request. Logging in to Azure SQL takes a noticeable moment.
+            "CONN_MAX_AGE": int(os.getenv("DB_CONN_MAX_AGE", "300")),
+            # Before reusing a connection, check it still works (Azure may close it).
+            "CONN_HEALTH_CHECKS": True,
             "OPTIONS": {
                 # This driver is installed by pip, so there is no ODBC setup.
                 "python_driver": "mssql_python",

@@ -63,6 +63,12 @@ class CoverTests(TestCase):
     def test_only_real_images_are_kept(self, urlopen):
         self.assertEqual(self.get().status_code, 404)
 
+    @patch("books.covers.urlopen", return_value=FakeResponse(JPEG))
+    def test_saved_covers_need_no_database(self, urlopen):
+        self.get()
+        with self.assertNumQueries(0):
+            self.assertEqual(self.get().status_code, 200)
+
     @patch("books.covers.urlopen")
     def test_only_covers_of_our_books(self, urlopen):
         self.assertEqual(self.get(cover_id=999).status_code, 404)
