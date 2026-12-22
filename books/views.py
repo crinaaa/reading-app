@@ -20,7 +20,7 @@ REVIEWS_SHOWN = 50
 def home(request):
     if request.user.is_authenticated:
         return redirect("my_shelves")
-    books = Book.objects.order_by("-popularity", "title", "id").prefetch_related("authors")[:6]
+    books = Book.objects.order_by("-popularity", "title").prefetch_related("authors")[:6]
     return render(request, "books/home.html", {"books": books})
 
 

@@ -9,6 +9,7 @@ from django.utils import timezone
 
 class Author(models.Model):
     name = models.CharField(max_length=200, db_index=True)
+    #author's id at Open Library
     openlibrary_key = models.CharField(max_length=50, unique=True, null=True, blank=True)
 
     class Meta:
