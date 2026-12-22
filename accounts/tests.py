@@ -7,10 +7,10 @@ PASSWORD = "a-long-test-phrase-42"
 
 
 class SignUpTests(TestCase):
-    def sign_up(self, username="ana", email="ana@example.com"):
+    def sign_up(self, username="ana"):
         return self.client.post(
             reverse("signup"),
-            {"username": username, "email": email, "password1": PASSWORD, "password2": PASSWORD},
+            {"username": username, "password1": PASSWORD, "password2": PASSWORD},
         )
 
     def test_sign_up_logs_you_in(self):
@@ -22,12 +22,15 @@ class SignUpTests(TestCase):
         self.assertNotIn(PASSWORD, user.password)
         self.assertTrue(user.check_password(PASSWORD))
 
-    def test_email_must_be_unique_ignoring_case(self):
+    def test_usernames_are_unique_ignoring_case(self):
         self.sign_up()
         self.client.logout()
-        response = self.sign_up(username="other", email="ANA@example.com")
-        self.assertContains(response, "already exists")
+        self.sign_up(username="ANA")
         self.assertEqual(User.objects.count(), 1)
+
+    def test_no_email_is_stored(self):
+        self.sign_up()
+        self.assertNotIn("email", [f.name for f in User._meta.get_fields()])
 
     def test_time_zone_is_saved_only_if_real(self):
         for name, sent, expected in [
@@ -36,7 +39,7 @@ class SignUpTests(TestCase):
         ]:
             with self.settings(TIME_ZONE="Europe/Bucharest"):
                 self.client.post(reverse("signup"), {
-                    "username": name, "email": f"{name}@example.com",
+                    "username": name,
                     "password1": PASSWORD, "password2": PASSWORD, "timezone": sent,
                 })
             self.client.logout()

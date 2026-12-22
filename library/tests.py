@@ -70,7 +70,7 @@ class LayoutTests(SimpleTestCase):
 
 class LibraryPageTests(TestCase):
     def setUp(self):
-        self.ana = User.objects.create_user("ana", "ana@example.com", "test-pass-91")
+        self.ana = User.objects.create_user("ana",  "test-pass-91")
         self.client.force_login(self.ana)
 
     def add(self, title, author, status, user=None):
@@ -83,7 +83,7 @@ class LibraryPageTests(TestCase):
         return [s.title for case in response.context["cases"] for shelf in case for s in shelf.spines]
 
     def test_shows_only_my_read_and_current_books(self):
-        dan = User.objects.create_user("dan", "dan@example.com", "test-pass-92")
+        dan = User.objects.create_user("dan",  "test-pass-92")
         self.add("Reading", "A", "reading")
         self.add("Read", "A", "read")
         self.add("Want", "A", "want")

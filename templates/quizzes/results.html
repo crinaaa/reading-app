@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load companion %}
+
+{% block title %}Your score: {{ book.title }}{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'book_detail' book.pk %}">← {{ book.title }}</a></p>
+<h1>Your score</h1>
+
+<section class="streak" aria-label="Score">
+  <p class="streak-number"><strong>{{ attempt.score }}/{{ attempt.total }}</strong> right</p>
+  <div>
+    <p>{{ percent }}% on the {{ attempt.get_difficulty_display|lower }} questions.</p>
+    <p class="muted">
+      <a href="{% url 'quiz_start' book.pk %}">Take another quiz</a> ·
+      <a href="{% url 'flashcards' book.pk %}?difficulty={{ attempt.difficulty }}">Study these with flashcards</a>
+    </p>
+  </div>
+  {% if percent >= 70 %}{% usi "quiz_good" %}{% else %}{% usi "quiz_try" %}{% endif %}
+</section>
+
+<h2>Answers</h2>
+{% for item in review %}
+  <article class="note-body answer {% if item.right %}is-right{% else %}is-wrong{% endif %}">
+    <p class="note-meta"><strong>{{ forloop.counter }}. {{ item.text }}</strong>
+      <span class="pill">{% if item.right %}Right{% elif item.chosen is None %}Skipped{% else %}Wrong{% endif %}</span></p>
+    <ul class="answer-list">
+      {% for option in item.options %}
+        <li class="{% if forloop.counter0 == item.correct %}correct{% elif forloop.counter0 == item.chosen %}chosen{% endif %}">
+          {{ option }}
+          {% if forloop.counter0 == item.correct %}<span class="sr-note">(right answer)</span>{% elif forloop.counter0 == item.chosen %}<span class="sr-note">(your answer)</span>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    {% if item.explanation %}<p class="muted">{{ item.explanation }}</p>{% endif %}
+  </article>
+{% endfor %}
+{% endblock %}

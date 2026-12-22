@@ -23,7 +23,7 @@ TWO_LINES_FROM = 32  # books at least this thick get two lines of title
 USUAL_PAGES = 300   # used when the reader hasn't entered a page count
 LETTER_WIDTH = 0.55  # average letter width, as a part of the font size
 DECORATION_WIDTH = 96
-DECORATIONS = ["plant", "cat", "lamp"]
+DECORATIONS = ["plant", "bear", "lamp"]
 
 # Soft colours, light enough for dark titles.
 COLOURS = [

@@ -1,6 +1,6 @@
-"""Nori, the cat who lives in the library.
+"""Usi, the teddy bear who lives in the library.
 
-Use it in a template with:  {% load companion %} {% nori "home" %}
+Use it in a template with:  {% load companion %} {% usi "home" %}
 Add your own lines to the lists below. One is picked at random each time.
 """
 
@@ -31,7 +31,7 @@ LINES = {
     ],
     "library": [
         "Every one of these was a whole evening once.",
-        "I've napped on all of them. The thick ones are best.",
+        "I've napped on all of them. The thick ones make the best pillows.",
         "Funny how much fits on one shelf.",
     ],
     "empty": [
@@ -42,13 +42,21 @@ LINES = {
         "Two lamps make a warmer room than one.",
         "Books are better with someone to disagree with.",
     ],
+    "quiz_good": [
+        "You were paying attention. I could tell.",
+        "That deserves a cup of tea and another chapter.",
+    ],
+    "quiz_try": [
+        "Every reread finds something new.",
+        "The answers are still in the book. They'll wait for you.",
+    ],
     "lost": [
-        "I looked under the sofa too. Nothing.",
+        "I looked behind every cushion. Nothing.",
         "Hm. Not on any shelf I've slept on.",
     ],
 }
 
 
-@register.inclusion_tag("_nori.html")
-def nori(mood):
+@register.inclusion_tag("_usi.html")
+def usi(mood):
     return {"line": random.choice(LINES[mood])}

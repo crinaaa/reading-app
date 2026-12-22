@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Flashcards: {{ book.title }}{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'book_detail' book.pk %}">← {{ book.title }}</a></p>
+<h1>Flashcards</h1>
+<p class="muted">Think of the answer, then turn the card over.</p>
+
+<nav class="chips" aria-label="Difficulty">
+  <a href="?spoilers={{ spoilers|yesno:'1,0' }}"{% if not difficulty %} aria-current="true"{% endif %}>All levels</a>
+  {% for code, label in difficulties %}
+    <a href="?difficulty={{ code }}&amp;spoilers={{ spoilers|yesno:'1,0' }}"{% if difficulty == code %} aria-current="true"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+<p>
+  {% if spoilers %}Showing questions with spoilers. <a href="?{% if difficulty %}difficulty={{ difficulty }}&amp;{% endif %}spoilers=0">Hide them</a>
+  {% else %}Questions with spoilers are hidden. <a href="?{% if difficulty %}difficulty={{ difficulty }}&amp;{% endif %}spoilers=1">Show them</a>{% endif %}
+</p>
+
+<div class="cards">
+  {% for card in cards %}
+    <details class="flashcard">
+      <summary>
+        <span class="pill">{{ card.get_difficulty_display }}</span>
+        <span class="card-question">{{ card.text }}</span>
+        <span class="card-hint muted">Turn over</span>
+      </summary>
+      <div class="card-answer">
+        <p class="card-answer-text">{{ card.correct_answer }}</p>
+        {% if card.explanation %}<p class="muted">{{ card.explanation }}</p>{% endif %}
+      </div>
+    </details>
+  {% empty %}
+    <p>No cards here yet. <a href="{% url 'my_questions' book.pk %}">Write the first question</a>.</p>
+  {% endfor %}
+</div>
+{% if cards %}<p><a class="button" href="{% url 'quiz_start' book.pk %}">Test yourself with a quiz</a></p>{% endif %}
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz: {{ book.title }}{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'book_detail' book.pk %}">← {{ book.title }}</a></p>
+<h1>{{ book.title }}: {{ attempt.get_difficulty_display|lower }} quiz</h1>
+
+<form method="post" class="quiz">
+  {% csrf_token %}
+  {% for question in attempt.questions %}
+    <fieldset class="quiz-question">
+      <legend><span class="quiz-number">{{ forloop.counter }}</span> {{ question.text }}</legend>
+      {% for option in question.options %}
+        <label class="option">
+          <input type="radio" name="q{{ forloop.parentloop.counter0 }}" value="{{ forloop.counter0 }}">
+          <span>{{ option }}</span>
+        </label>
+      {% endfor %}
+    </fieldset>
+  {% endfor %}
+  <button class="button">See my score</button>
+  <p class="help">Questions you skip count as wrong.</p>
+</form>
+{% endblock %}

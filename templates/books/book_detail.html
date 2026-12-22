@@ -76,6 +76,22 @@
       <p><a class="button" href="{% url 'login' %}?next={{ request.path|urlencode }}">Log in to shelve this book</a></p>
     {% endif %}
 
+    <h2>Quizzes and flashcards</h2>
+    {% if quiz_count %}
+      <p>{{ quiz_count }} question{{ quiz_count|pluralize }} written by readers.</p>
+    {% else %}
+      <p class="muted">No questions yet.</p>
+    {% endif %}
+    {% if user.is_authenticated %}
+      <p class="actions">
+        {% if quiz_count %}
+          <a class="button" href="{% url 'quiz_start' book.pk %}">Take a quiz</a>
+          <a href="{% url 'flashcards' book.pk %}">Flashcards</a>
+        {% endif %}
+        {% if entry and entry.status != "want" %}<a href="{% url 'my_questions' book.pk %}">Write a question</a>{% endif %}
+      </p>
+    {% endif %}
+
     <h2>Reviews</h2>
     {% for review in reviews %}
       <section class="entry">

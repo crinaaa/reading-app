@@ -40,8 +40,8 @@ class StreakTests(SimpleTestCase):
 
 class DiaryTests(TestCase):
     def setUp(self):
-        self.ana = User.objects.create_user("ana", "ana@example.com", "test-pass-91")
-        self.dan = User.objects.create_user("dan", "dan@example.com", "test-pass-92")
+        self.ana = User.objects.create_user("ana",  "test-pass-91")
+        self.dan = User.objects.create_user("dan",  "test-pass-92")
         self.book = Book.objects.create(title="Dune")
         self.shelf = UserBook.objects.create(
             user=self.ana, book=self.book, status="reading", current_page=100, total_pages=110

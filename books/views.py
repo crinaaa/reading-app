@@ -49,6 +49,7 @@ def show_book(request, book, progress_form=None, review_form=None):
         "statuses": UserBook.Status.choices,
         "summary": book.rating_summary(),
         "reviews": book.reviews.select_related("user")[:REVIEWS_SHOWN],
+        "quiz_count": book.questions.count(),
     }
     if request.user.is_authenticated:
         entry = UserBook.objects.filter(user=request.user, book=book).first()

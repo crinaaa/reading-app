@@ -9,8 +9,8 @@ from .models import Book, Review, UserBook
 
 class ReviewTests(TestCase):
     def setUp(self):
-        self.ana = User.objects.create_user("ana", "ana@example.com", "test-pass-91")
-        self.dan = User.objects.create_user("dan", "dan@example.com", "test-pass-92")
+        self.ana = User.objects.create_user("ana",  "test-pass-91")
+        self.dan = User.objects.create_user("dan",  "test-pass-92")
         self.book = Book.objects.create(title="Dune")
         self.shelf = UserBook.objects.create(user=self.ana, book=self.book, status="read")
         self.client.force_login(self.ana)
@@ -79,7 +79,7 @@ class ReviewTests(TestCase):
     def test_average_ignores_reviews_without_stars(self):
         Review.objects.create(user=self.ana, book=self.book, rating=17)
         Review.objects.create(user=self.dan, book=self.book, rating=20)
-        third = User.objects.create_user("eva", "eva@example.com", "test-pass-93")
+        third = User.objects.create_user("eva",  "test-pass-93")
         Review.objects.create(user=third, book=self.book, text="Words only")
         summary = self.book.rating_summary()
         self.assertEqual((summary["average"], summary["count"]), (4.625, 2))

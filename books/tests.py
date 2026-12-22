@@ -15,8 +15,8 @@ Status = UserBook.Status
 
 class ShelfTests(TestCase):
     def setUp(self):
-        self.ana = User.objects.create_user("ana", "ana@example.com", "test-pass-91")
-        self.dan = User.objects.create_user("dan", "dan@example.com", "test-pass-92")
+        self.ana = User.objects.create_user("ana",  "test-pass-91")
+        self.dan = User.objects.create_user("dan",  "test-pass-92")
         self.book = Book.objects.create(title="Dune", first_published=1965)
         self.book.authors.add(Author.objects.create(name="Frank Herbert"))
         self.client.force_login(self.ana)

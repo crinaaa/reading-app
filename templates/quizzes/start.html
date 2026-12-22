@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz: {{ book.title }}{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'book_detail' book.pk %}">← {{ book.title }}</a></p>
+<h1>Quiz yourself</h1>
+
+{% if best %}
+  <p class="muted">Your best so far: {{ best.score }} out of {{ best.total }} ({{ best.get_difficulty_display }}).</p>
+{% endif %}
+
+<section class="journal-card quiz-setup">
+  <form method="post">
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+
+    <fieldset>
+      <legend>Difficulty</legend>
+      <div class="level-cards">
+        {% for level in levels %}
+          <label class="level-card">
+            <input type="radio" name="difficulty" value="{{ level.code }}"{% if form.difficulty.value == level.code %} checked{% endif %}>
+            <span class="level-name">{{ level.label }}</span>
+            <span class="muted">{{ level.about }}</span>
+            <span class="pill">{{ level.count }} question{{ level.count|pluralize }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>How many</legend>
+      <div class="inline-choices">
+        {% for value, label in form.length.field.choices %}
+          <label><input type="radio" name="length" value="{{ value }}"{% if form.length.value|stringformat:"s" == value|stringformat:"s" %} checked{% endif %}> {{ label }}</label>
+        {% endfor %}
+      </div>
+      <p class="help">If there are fewer questions, you get all of them.</p>
+    </fieldset>
+
+    <div class="check">
+      {{ form.spoilers }}
+      <label for="{{ form.spoilers.id_for_label }}">{{ form.spoilers.label }}</label>
+    </div>
+
+    <button class="button">Start the quiz</button>
+    <a href="{% url 'flashcards' book.pk %}">Or study with flashcards</a>
+  </form>
+</section>
+
+<p class="muted">Questions are written by readers. Missing a level? <a href="{% url 'my_questions' book.pk %}">Add a question</a>.</p>
+{% endblock %}

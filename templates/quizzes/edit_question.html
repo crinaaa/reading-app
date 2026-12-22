@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Edit question{% endblock %}
+
+{% block content %}
+<div class="edit-entry">
+  <p><a href="{% url 'my_questions' question.book_id %}">← {{ question.book.title }}</a></p>
+  <h1>Edit question</h1>
+  <section class="journal-card">
+    <form method="post">
+      {% csrf_token %}
+      {% include "_fields.html" %}
+      <button class="button">Save changes</button>
+    </form>
+  </section>
+  <form class="remove" method="post" action="{% url 'delete_question' question.pk %}">
+    {% csrf_token %}
+    <button class="link">Delete this question</button>
+    <p class="muted">Quizzes people already took keep their copy of it.</p>
+  </form>
+</div>
+{% endblock %}

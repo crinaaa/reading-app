@@ -90,7 +90,7 @@ class ImportTests(TestCase):
     def test_sample_book_stays_on_the_shelf(self):
         book = Book.objects.create(title="Dune", first_published=1965)
         book.authors.add(Author.objects.create(name="Frank Herbert"))
-        user = User.objects.create_user("ana", "ana@example.com", "test-pass-91")
+        user = User.objects.create_user("ana",  "test-pass-91")
         UserBook.objects.create(user=user, book=book, status="read")
 
         self.run_import()

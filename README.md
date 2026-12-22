@@ -1,4 +1,6 @@
-# Reading app
+# USI: Under Starlit Ink
+
+A web app for tracking and sharing your reading. Named after Usi, a teddy bear.
 
 Accounts, four shelves, reading progress, quarter-star ratings, reviews, a private
 reading diary that keeps your streak, a drawing
@@ -93,6 +95,7 @@ See [DEPLOY.md](DEPLOY.md) for hosting on Azure.
 | `diary/` | Diary entries and streaks. `streaks.py` is a good short read |
 | `library/` | The bookcase drawing. `layout.py` decides where each book goes |
 | `friends/` | Friend requests and comparing libraries. `comparison.py` does the maths |
+| `quizzes/` | Question bank, quizzes and flashcards. `models.py` explains how marking works |
 | `accounts/` | Sign up, log in, settings |
 | `config/settings.py` | Settings, including the database |
 

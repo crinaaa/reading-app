@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Questions: {{ book.title }}{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'book_detail' book.pk %}">← {{ book.title }}</a></p>
+<h1>Write a question</h1>
+
+{% if allowed %}
+  <section class="journal-card">
+    <p class="muted">Everyone who quizzes themselves on this book can see your questions.</p>
+    <form method="post">
+      {% csrf_token %}
+      {% include "_fields.html" %}
+      <button class="button">Add question</button>
+    </form>
+  </section>
+{% else %}
+  <p>Put this book on your “Currently reading”, “Read” or “Did not finish” shelf to write questions about it.</p>
+{% endif %}
+
+<h2>Your questions for this book</h2>
+{% for question in mine %}
+  <article class="note-body">
+    <p class="note-meta"><strong>{{ question.text }}</strong>
+      <span class="pill">{{ question.get_difficulty_display }}{% if question.has_spoilers %} · spoilers{% endif %}</span></p>
+    <p>Right answer: {{ question.correct_answer }}</p>
+    <a class="note-edit" href="{% url 'edit_question' question.pk %}">Edit</a>
+  </article>
+{% empty %}
+  <p class="muted">You haven't written any yet.</p>
+{% endfor %}
+{% endblock %}

@@ -15,5 +15,5 @@
       {% endfor %}
     </ol>
   </div>
-  {% if stats.wrote_today %}{% nori "written" %}{% elif stats.current %}{% nori "waiting" %}{% else %}{% nori "start" %}{% endif %}
+  {% if stats.wrote_today %}{% usi "written" %}{% elif stats.current %}{% usi "waiting" %}{% else %}{% usi "start" %}{% endif %}
 </section>

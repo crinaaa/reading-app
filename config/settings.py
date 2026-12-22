@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "diary",
     "library",
     "friends",
+    "quizzes",
 ]
 
 MIDDLEWARE = [

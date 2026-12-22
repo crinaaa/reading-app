@@ -30,7 +30,7 @@ class ComparisonTests(SimpleTestCase):
 class FriendTests(TestCase):
     def setUp(self):
         self.ana, self.dan, self.eva = (
-            User.objects.create_user(name, f"{name}@example.com", "test-pass-91")
+            User.objects.create_user(name,  "test-pass-91")
             for name in ("ana", "dan", "eva")
         )
         self.client.force_login(self.ana)

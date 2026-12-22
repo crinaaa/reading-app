@@ -12,11 +12,20 @@
         </g>
         <path class="pot" d="M28-40H68L62 0H34Z"/><rect class="pot-rim" x="24" y="-46" width="48" height="10" rx="2"/>
       </g>
-    {% elif shelf.decoration == "cat" %}
-      <g class="cat" transform="translate({{ shelf.decoration_x }} {{ shelf.y }})">
-        <path d="M4 0C-2-30 22-46 46-44C74-42 92-24 90 0Z"/>
-        <path d="M8 0C4-12 6-24 12-30L11-44L23-35C27-36 31-36 35-35L46-43L45-28C51-20 50-8 46 0Z"/>
-        <path class="cat-line" d="M16-18Q20-14 24-18M32-18Q36-14 40-18M26-11L28-9L30-11M88-6C78-14 64-12 54-5"/>
+    {% elif shelf.decoration == "bear" %}
+      {# Usi, asleep on the shelf #}
+      <g class="shelf-bear" transform="translate({{ shelf.decoration_x }} {{ shelf.y }})">
+        <ellipse class="usi-fur" cx="46" cy="-27" rx="25" ry="25"/>
+        <ellipse class="usi-light" cx="46" cy="-24" rx="13" ry="13"/>
+        <ellipse class="usi-fur" cx="29" cy="-6" rx="10" ry="7"/><ellipse class="usi-fur" cx="63" cy="-6" rx="10" ry="7"/>
+        <ellipse class="usi-light" cx="29" cy="-6" rx="5" ry="4"/><ellipse class="usi-light" cx="63" cy="-6" rx="5" ry="4"/>
+        <circle class="usi-fur" cx="31" cy="-83" r="8"/><circle class="usi-fur" cx="61" cy="-83" r="8"/>
+        <circle class="usi-ear" cx="31" cy="-83" r="4"/><circle class="usi-ear" cx="61" cy="-83" r="4"/>
+        <circle class="usi-fur" cx="46" cy="-66" r="21"/>
+        <ellipse class="usi-light" cx="46" cy="-58" rx="10" ry="7.5"/>
+        <ellipse class="usi-nose" cx="46" cy="-61" rx="3.8" ry="2.8"/>
+        <path class="usi-line" d="M36 -69Q39 -66 42 -69M50 -69Q53 -66 56 -69M46 -58.5Q44 -56 42 -57.5M46 -58.5Q48 -56 50 -57.5"/>
+        <text class="zzz" x="70" y="-92">z</text><text class="zzz small" x="80" y="-102">z</text>
       </g>
     {% elif shelf.decoration == "lamp" %}
       <g transform="translate({{ shelf.decoration_x }} {{ shelf.y }})">

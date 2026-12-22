@@ -18,12 +18,12 @@
 
   <aside>
     {% if not read_count and not reading %}
-      {% nori "empty" %}
+      {% usi "empty" %}
       <h2>Your bookcase is waiting</h2>
       <p>Books appear here when you start reading them.</p>
       <p><a class="button" href="{% url 'book_list' %}">Find a book</a></p>
     {% else %}
-      {% nori "library" %}
+      {% usi "library" %}
       <dl class="totals">
         <div><dt>Books read</dt><dd>{{ read_count }}</dd></div>
         <div><dt>This year</dt><dd>{{ read_this_year }}</dd></div>
