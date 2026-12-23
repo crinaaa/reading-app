@@ -13,6 +13,7 @@
       <a class="brand" href="{% url 'home' %}" aria-label="USI, Under Starlit Ink">USI</a>
       <a href="{% url 'book_list' %}">Books</a>
       {% if user.is_authenticated %}
+        <a href="{% url 'find' %}">Find a book</a>
         <a href="{% url 'my_shelves' %}">My shelves</a>
         <a href="{% url 'library' %}">Library</a>
         <a href="{% url 'diary' %}">Diary</a>

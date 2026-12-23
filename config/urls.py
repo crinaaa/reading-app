@@ -9,6 +9,7 @@ urlpatterns = [
     path("friends/", include("friends.urls")),
     path("library/", include("library.urls")),
     path("diary/", include("diary.urls")),
+    path("find/", include("finder.urls")),
     path("", include("quizzes.urls")),
     path("", include("books.urls")),
 ]

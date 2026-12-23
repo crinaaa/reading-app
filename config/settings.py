@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "library",
     "friends",
     "quizzes",
+    "finder",
 ]
 
 MIDDLEWARE = [
@@ -149,6 +150,13 @@ AUTH_PASSWORD_VALIDATORS = [
 # --- Language, time, files --------------------------------------------------
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = os.getenv("TIME_ZONE", "Europe/Bucharest")
+
+# The book finder (finder/agent.py) uses Google's Gemini API. It's off unless
+# the key is set. Keep the key in .env / Azure App settings, never in Git.
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+FINDER_MODEL = os.getenv("FINDER_MODEL", "gemini-3.8-flash")
+FINDER_PER_USER_PER_DAY = int(os.getenv("FINDER_PER_USER_PER_DAY", "10"))
+FINDER_PER_DAY = int(os.getenv("FINDER_PER_DAY", "200"))  # for the whole site
 USE_I18N = True
 USE_TZ = True
 
