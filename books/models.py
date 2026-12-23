@@ -9,7 +9,6 @@ from django.utils import timezone
 
 class Author(models.Model):
     name = models.CharField(max_length=200, db_index=True)
-    #author's id at Open Library
     openlibrary_key = models.CharField(max_length=50, unique=True, null=True, blank=True)
 
     class Meta:
@@ -74,6 +73,26 @@ class Book(models.Model):
     def cover_style(self):
         """A number from 0 to 5 that picks a cover colour in the CSS."""
         return self.pk % 6
+
+
+class BookSearch(models.Model):
+    """A slim copy of each book's title and authors, just for the search box.
+
+    Searching for a word anywhere in a title (LIKE '%word%') can't use an index,
+    so the database reads every row. In books_book each row also holds the long
+    description, which makes that slow. This table holds only what the search
+    needs, so reading all of it is quick. Kept up to date by books/search.py.
+    """
+
+    book = models.OneToOneField(
+        Book, on_delete=models.CASCADE, primary_key=True, related_name="search_row"
+    )
+    # "the hobbit | j. r. r. tolkien", in lowercase.
+    text = models.CharField(max_length=600)
+    popularity = models.PositiveIntegerField(default=0)
+
+    def __str__(self):
+        return self.text
 
 
 class UserBook(models.Model):

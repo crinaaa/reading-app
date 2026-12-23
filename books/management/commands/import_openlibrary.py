@@ -23,6 +23,7 @@ from pathlib import Path
 from django.core.management.base import BaseCommand, CommandError
 from django.db import reset_queries, transaction
 
+from books import search
 from books.models import Author, Book
 
 BATCH_SIZE = 200
@@ -266,6 +267,11 @@ class Command(BaseCommand):
 
         # Sample authors whose books now point to the imported author.
         Author.objects.filter(openlibrary_key=None, books=None).delete()
+
+        # bulk_create skips the signals that keep the search table up to date,
+        # so rebuild it once at the end. See books/search.py.
+        self.stdout.write("Rebuilding the search table...")
+        search.rebuild(report=self.stdout.write)
 
         self.stdout.write(self.style.SUCCESS(
             f"Added {added:,} books and completed {completed:,} sample books. "

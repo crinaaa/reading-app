@@ -3,13 +3,13 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Q
 from django.http import Http404, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from diary.models import reading_stats
 
+from . import search
 from .forms import ProgressForm, ReviewForm
 from .models import Book, Review, UserBook
 
@@ -20,25 +20,30 @@ REVIEWS_SHOWN = 50
 def home(request):
     if request.user.is_authenticated:
         return redirect("my_shelves")
-    books = Book.objects.order_by("-popularity", "title").prefetch_related("authors")[:6]
+    books = Book.objects.order_by("-popularity", "title", "id").prefetch_related("authors")[:6]
     return render(request, "books/home.html", {"books": books})
 
 
 def book_list(request):
     query = request.GET.get("q", "").strip()
-    # prefetch_related loads all authors in one extra query, not one per book.
-    # defer: descriptions are long, and this page doesn't show them.
-    books = (
-        Book.objects.order_by("-popularity", "title", "id")
-        .prefetch_related("authors")
-        .defer("description", "subjects")
-    )
     if query:
-        # A subquery (WHERE id IN ...) instead of a join, so a book with two
-        # matching authors appears only once.
-        by_author = Book.authors.through.objects.filter(author__name__icontains=query)
-        books = books.filter(Q(title__icontains=query) | Q(pk__in=by_author.values("book_id")))
-    page = Paginator(books, BOOKS_PER_PAGE).get_page(request.GET.get("page"))
+        # Search the slim BookSearch table (see books/search.py), then load
+        # only the 24 books on this page.
+        page = Paginator(search.matching_ids(query), BOOKS_PER_PAGE).get_page(request.GET.get("page"))
+        found = (
+            Book.objects.prefetch_related("authors").defer("description", "subjects")
+            .in_bulk(list(page.object_list))
+        )
+        page.object_list = [found[pk] for pk in page.object_list if pk in found]
+    else:
+        # prefetch_related loads all authors in one extra query, not one per book.
+        # defer: descriptions are long, and this page doesn't show them.
+        books = (
+            Book.objects.order_by("-popularity", "title", "id")
+            .prefetch_related("authors")
+            .defer("description", "subjects")
+        )
+        page = Paginator(books, BOOKS_PER_PAGE).get_page(request.GET.get("page"))
     return render(request, "books/book_list.html", {"page": page, "query": query})
 
 
