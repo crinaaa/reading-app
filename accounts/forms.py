@@ -1,7 +1,19 @@
+from functools import cache
 from zoneinfo import available_timezones
 
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
+
+
+@cache
+def all_timezones():
+    """The ~600 time zone names. Reading them takes a while, so only do it once."""
+    return frozenset(available_timezones())
+
+
+@cache
+def timezone_choices():
+    return [(zone, zone.replace("_", " ")) for zone in sorted(all_timezones())]
 
 from .models import User
 
@@ -19,7 +31,7 @@ class SignUpForm(UserCreationForm):
     def save(self, commit=True):
         user = super().save(commit=False)
         # Never trust a hidden field: use it only if it is a real time zone.
-        if self.cleaned_data.get("timezone") in available_timezones():
+        if self.cleaned_data.get("timezone") in all_timezones():
             user.timezone = self.cleaned_data["timezone"]
         if commit:
             user.save()
@@ -29,7 +41,7 @@ class SignUpForm(UserCreationForm):
 class SettingsForm(forms.ModelForm):
     timezone = forms.ChoiceField(
         label="Time zone",
-        choices=lambda: [(zone, zone.replace("_", " ")) for zone in sorted(available_timezones())],
+        choices=timezone_choices,
         help_text="Your streak day ends at midnight here.",
     )
 

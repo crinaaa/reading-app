@@ -59,3 +59,25 @@ class SignUpTests(TestCase):
         self.assertRedirects(self.client.post(reverse("logout")), reverse("home"))
         response = self.client.post(reverse("login"), {"username": "ana", "password": PASSWORD})
         self.assertRedirects(response, reverse("my_shelves"))
+
+
+class TimeZoneMiddlewareTests(TestCase):
+    def test_pages_still_use_the_readers_time_zone(self):
+        from django.http import HttpResponse
+        from django.test import RequestFactory
+        from django.utils import timezone
+
+        from .middleware import ReaderTimeZoneMiddleware
+
+        user = User.objects.create_user("ana", "test-pass-91", timezone="Asia/Tokyo")
+        seen = {}
+        middleware = ReaderTimeZoneMiddleware(
+            lambda request: seen.setdefault(request.path, timezone.get_current_timezone_name())
+            or HttpResponse()
+        )
+        for path in ("/diary/", "/covers/5-M.jpg"):
+            request = RequestFactory().get(path)
+            request.user = user
+            middleware(request)
+        self.assertEqual(seen["/diary/"], "Asia/Tokyo")
+        self.assertNotEqual(seen["/covers/5-M.jpg"], "Asia/Tokyo")  # covers skip the lookup

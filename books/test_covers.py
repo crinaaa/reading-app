@@ -78,3 +78,17 @@ class CoverTests(TestCase):
         self.assertIn("/55-M", self.book.cover_url)
         self.assertIn("/55-L", self.book.cover_url_large)
         self.assertEqual(Book(title="No cover").cover_url, "")
+
+    @patch("books.covers.urlopen", return_value=FakeResponse(JPEG))
+    def test_a_saved_cover_needs_no_database_queries(self, urlopen):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        from accounts.models import User
+        self.get()  # downloads and saves it
+        # Even for a logged-in reader: no session or user lookup for a picture.
+        self.client.force_login(User.objects.create_user("ana", "test-pass-91"))
+        with CaptureQueriesContext(connection) as queries:
+            response = self.get()
+        self.assertEqual((response.status_code, len(queries)), (200, 0))
+        self.assertNotIn("Cookie", response.get("Vary", ""))  # so caches can keep it
