@@ -391,28 +391,3 @@ legend { margin-bottom: 10px; font-weight: 600; }
 input[type=radio] { width: 18px; height: 18px; margin: 0; flex: none; }
 .eyebrow { margin: 0 0 6px; color: var(--accent); font: 600 .85rem/1 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
 .site-header .brand { letter-spacing: .08em; }
-
-/* Find a book */
-.finder .usi { margin-bottom: 14px; }
-.finder-asked { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-bottom: 18px; }
-.finder-asked > div { flex: 1 1 280px; }
-.finder-asked blockquote { margin: 4px 0 8px; padding-left: 14px; border-left: 3px solid var(--accent); font-style: italic; }
-.suggestions { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
-.suggestion { display: grid; grid-template-columns: 110px 1fr; gap: 18px; align-items: start;
-  padding: 16px; border-radius: 14px; background: rgba(255, 255, 255, .04); }
-.suggestion .cover { width: 110px; height: 162px; padding: 10px 8px 8px 14px; }
-.suggestion .cover-title { font-size: .85rem; }
-.suggestion h2 { margin: 0 0 2px; font-size: 1.2rem; }
-.suggestion h2 a { color: inherit; }
-.suggestion p { margin: 4px 0 10px; }
-.suggestion-number { display: inline-block; min-width: 1.6em; color: var(--accent); }
-.cover-missing { opacity: .55; }
-.recent-searches { padding-left: 18px; }
-.recent-searches li { margin: 6px 0; }
-.recent-searches .muted { margin-left: 8px; font-size: .85rem; }
-@media (max-width: 520px) {
-  .suggestion { grid-template-columns: 76px 1fr; gap: 12px; }
-  .suggestion .cover { width: 76px; height: 112px; padding: 8px 6px 6px 11px; }
-  .suggestion .cover-title { font-size: .7rem; overflow-wrap: anywhere; }
-  .suggestion .cover-author { display: none; }
-}

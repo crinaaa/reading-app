@@ -50,14 +50,6 @@ LINES = {
         "Every reread finds something new.",
         "The answers are still in the book. They'll wait for you.",
     ],
-    "finder": [
-        "Tell me what you remember. Even a little helps.",
-        "I once found a book from just the colour of its cover.",
-    ],
-    "found": [
-        "I went through every shelf. Is it one of these?",
-        "Sniffed out a few. The one on top smells right.",
-    ],
     "lost": [
         "I looked behind every cushion. Nothing.",
         "Hm. Not on any shelf I've slept on.",
