@@ -1,0 +1,8 @@
+{# An icon for the side menu. Needs icon, like "diary". #}
+<svg class="side-icon" viewBox="0 0 24 24" aria-hidden="true">
+{% if icon == "shelves" %}<path d="M3 19H21M5 19V7H9V19M9 19V4H13V19M14.5 18.500L17.500 7L20.500 8L18 19M5 10H9M9 8H13"/>
+{% elif icon == "library" %}<path d="M4 21V7C8 7 8 3 12 3S16 7 20 7V21ZM4 12H20M4 17H20M8 12V8.500M11 12V8M14 17V13.500M17 17V14"/>
+{% elif icon == "diary" %}<path d="M6 3H18V21H6ZM9 3V21M12 8H15.500M12 11.500H15.500M4 7H7M4 12H7M4 17H7"/>
+{% elif icon == "friends" %}<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20C2.500 15.500 5 13.500 9 13.500S15.500 15.500 15.500 20M15.500 5A3.300 3.300 0 0 1 15.500 11.200M17.500 14C20 14.700 21.500 16.700 21.500 20"/>
+{% else %}<circle cx="12" cy="12" r="3.200"/><path d="M12 3V6M12 18V21M3 12H6M18 12H21M5.600 5.600L7.800 7.800M16.200 16.200L18.400 18.400M18.400 5.600L16.200 7.800M7.800 16.200L5.600 18.400"/>{% endif %}
+</svg>
