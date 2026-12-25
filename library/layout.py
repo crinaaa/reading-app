@@ -17,19 +17,30 @@ SHELF_WIDTH = CASE_WIDTH - 2 * SIDE
 SHELVES_PER_CASE = 4
 CASE_HEIGHT = SIDE + SHELVES_PER_CASE * (SHELF_HEIGHT + PLANK)
 
+# The carved top and the feet are drawn outside the case itself.
+CROWN, FEET, OVERHANG = 80, 34, 12
+VIEW_BOX = f"{-OVERHANG} {-CROWN} {CASE_WIDTH + 2 * OVERHANG} {CROWN + CASE_HEIGHT + FEET}"
+CORNICE_WIDTH = CASE_WIDTH + 20
+RIGHT_POST = CASE_WIDTH - SIDE
+FLUTE_END = CASE_HEIGHT - 14
+
 RIBBON_SPACE = 10   # kept free of text on books with a bookmark ribbon
 THINNEST, THICKEST = 20, 58
 TWO_LINES_FROM = 32  # books at least this thick get two lines of title
 USUAL_PAGES = 300   # used when the reader hasn't entered a page count
-LETTER_WIDTH = 0.55  # average letter width, as a part of the font size
+LETTER_WIDTH = 0.48  # average letter width, as a part of the font size
 DECORATION_WIDTH = 96
-DECORATIONS = ["plant", "bear", "lamp"]
+DECORATIONS = ["candle", "globe", "hourglass"]
+TRIM = 20            # kept free of text at both ends, for the gold lines
 
-# Soft colours, light enough for dark titles.
+# Old leather, dark enough for gold titles. In rainbow order, for "Sort by colour".
 COLOURS = [
-    "#c48f9b", "#cfa285", "#cbb57a", "#abb582", "#8cb092",
-    "#83b0ac", "#88aacb", "#98a1d0", "#ad97c9", "#bf93b5",
+    "#702b2f", "#7e4427", "#72562a", "#525630", "#2f5140",
+    "#2a4f54", "#30446f", "#433c70", "#5d3558", "#45372f",
 ]
+
+# How the back of a book is decorated.
+BINDINGS = ["lines", "bands", "label", "star"]
 
 
 @dataclass
@@ -43,7 +54,7 @@ class Spine:
     width: int
     height: int
     colour: int     # position in COLOURS
-    bands: bool     # decorative lines
+    binding: str    # one of BINDINGS
     ribbon: int     # bookmark length, 0 for finished books
     faded: bool = False
     x: int = 0
@@ -52,6 +63,23 @@ class Spine:
     @property
     def fill(self):
         return COLOURS[self.colour]
+
+    # Where the template draws the gold lines, measured from the top of the book.
+    @property
+    def foot(self):
+        return self.height - 9
+
+    @property
+    def label_end(self):
+        return self.height - 19
+
+    @property
+    def label_height(self):
+        return self.height - 38
+
+    @property
+    def half_width(self):
+        return self.width // 2
 
     @property
     def middle_x(self):
@@ -83,6 +111,10 @@ class Shelf:
     decoration: str = ""
 
     @property
+    def top(self):
+        return self.y - SHELF_HEIGHT
+
+    @property
     def decoration_x(self):
         return SIDE + SHELF_WIDTH - DECORATION_WIDTH
 
@@ -96,9 +128,9 @@ def make_spine(book_id, title, pages=None, percent=None):
     width = 10 + (pages or USUAL_PAGES) // 14
     width = max(THINNEST, min(THICKEST, width))
     height = 122 + (number // 16) % 36
-    font_size = 11 if width < 26 else 13
+    font_size = 12 if width < 26 else 14
 
-    room = int((height - 26) / (font_size * LETTER_WIDTH))  # letters per line
+    room = int((height - 2 * TRIM) / (font_size * LETTER_WIDTH))  # letters per line
     title_space = width - (0 if percent is None else RIBBON_SPACE)
     max_lines = 2 if title_space >= TWO_LINES_FROM else 1
     lines = wrap(title, room, max_lines=max_lines, placeholder="…")
@@ -106,7 +138,7 @@ def make_spine(book_id, title, pages=None, percent=None):
     return Spine(
         book_id=book_id, title=title, lines=lines, font_size=font_size,
         width=width, height=height, colour=number % len(COLOURS),
-        bands=(number // 600) % 2 == 0,
+        binding=BINDINGS[(number // 600) % len(BINDINGS)],
         ribbon=0 if percent is None else 14 + (height - 24) * percent // 100,
     )
 

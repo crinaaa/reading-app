@@ -78,6 +78,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "friends.views.waiting_requests",
+                "books.sections.menu",
             ],
         },
     },

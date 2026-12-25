@@ -168,3 +168,42 @@ class DiaryTests(TestCase):
 
     def test_odd_book_in_the_address_is_ignored(self):
         self.assertEqual(self.client.get(reverse("diary"), {"book": "abc"}).status_code, 200)
+
+
+class StreakCalendarTests(TestCase):
+    def setUp(self):
+        self.ana = User.objects.create_user("ana", "test-pass-91")
+        self.book = Book.objects.create(title="Dune")
+        self.today = timezone.localdate()
+
+    def write(self, *days_ago):
+        for n in days_ago:
+            DiaryEntry.objects.create(user=self.ana, book=self.book, pages_read=5, thoughts="x",
+                                      date=self.today - timedelta(days=n))
+
+    def day(self, days_ago):
+        return (self.today - timedelta(days=days_ago)).isoformat()
+
+    def test_a_lost_streak_is_not_part_of_the_new_one(self):
+        self.write(4, 3, 0)  # two days, a gap, then today
+        stats = reading_stats(self.ana)
+        self.assertEqual((stats["current"], stats["longest"]), (1, 2))
+        self.assertEqual(stats["calendar"]["start"], self.day(0))
+        self.assertEqual(set(stats["calendar"]["written"]), {self.day(4), self.day(3), self.day(0)})
+
+    def test_start_when_today_has_no_entry_yet(self):
+        self.write(3, 2, 1)
+        self.assertEqual(reading_stats(self.ana)["calendar"]["start"], self.day(3))
+
+    def test_no_streak_has_no_start(self):
+        self.write(5)
+        self.assertIsNone(reading_stats(self.ana)["calendar"]["start"])
+
+    def test_the_flame_is_on_both_pages(self):
+        self.client.force_login(self.ana)
+        for name in ("my_shelves", "diary"):
+            response = self.client.get(reverse(name))
+            self.assertContains(response, "flame-button is-out")
+            self.assertNotContains(response, "Last 4 weeks")
+        self.write(0)
+        self.assertContains(self.client.get(reverse("my_shelves")), "flame-button is-lit")

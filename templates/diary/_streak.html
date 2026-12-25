@@ -1,7 +1,18 @@
 {# The streak box. Needs stats from reading_stats(). #}
-{% load companion %}
+{% load companion static %}
 <section class="streak" aria-label="Reading streak">
-  <p class="streak-number"><strong>{{ stats.current }}</strong> day{{ stats.current|pluralize }} in a row</p>
+  <div class="flame-box">
+    {# Lit once you've written today, low while it waits, out when there's no streak. #}
+    <button class="flame-button {% if stats.wrote_today %}is-lit{% elif stats.current %}is-low{% else %}is-out{% endif %}" type="button" aria-expanded="false" aria-controls="streak-calendar" aria-label="{{ stats.current }}-day streak. Show the days I wrote">
+      <svg viewBox="0 0 80 104" aria-hidden="true">
+        <path class="flame-outer" d="M42 3C46 20 66 32 72 54C79 80 63 101 40 101S1 82 8 56C11 45 18 40 20 28C27 33 30 39 30 46C38 36 43 20 42 3Z"/>
+        <path class="flame-inner" d="M42 34C44 46 58 54 61 69C64 85 54 96 40 96S15 85 19 68C21 61 25 58 27 51C31 54 33 58 33 62C38 55 42 45 42 34Z"/>
+        <text x="40" y="79"{% if stats.current > 999 %} class="longer"{% elif stats.current > 99 %} class="long"{% endif %}>{{ stats.current }}</text>
+      </svg>
+      <span>day{{ stats.current|pluralize }} in a row</span>
+    </button>
+    <div class="streak-calendar" id="streak-calendar" role="group" aria-label="Days I wrote in my diary" hidden></div>
+  </div>
   <div>
     <p>
       {% if stats.wrote_today %}You wrote today, so your streak is safe.
@@ -9,11 +20,9 @@
       {% else %}Write an entry today to start a streak.{% endif %}
     </p>
     <p class="muted">Today: {{ stats.pages_today }} of {{ stats.goal }} pages. Longest streak: {{ stats.longest }} day{{ stats.longest|pluralize }}.</p>
-    <ol class="days" aria-label="Last 4 weeks">
-      {% for day in stats.days %}
-        <li class="{% if day.pages >= stats.goal %}goal{% elif day.pages %}some{% endif %}" title="{{ day.date|date:'j M' }}: {{ day.pages }} page{{ day.pages|pluralize }}"></li>
-      {% endfor %}
-    </ol>
+    <p class="muted">Click the flame to see the days you wrote.</p>
   </div>
   {% if stats.wrote_today %}{% usi "written" %}{% elif stats.current %}{% usi "waiting" %}{% else %}{% usi "start" %}{% endif %}
 </section>
+{{ stats.calendar|json_script:"streak-data" }}
+<script src="{% static 'streak.js' %}" data-diary="{% url 'diary' %}" defer></script>

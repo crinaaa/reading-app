@@ -1,4 +1,4 @@
-"""Usi, the teddy bear who lives in the library.
+"""Usi, the old teddy bear who keeps the library.
 
 Use it in a template with:  {% load companion %} {% usi "home" %}
 Add your own lines to the lists below. One is picked at random each time.

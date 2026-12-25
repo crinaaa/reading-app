@@ -6,6 +6,8 @@ from django.urls import reverse
 from django.db.models import Q
 from django.utils import timezone
 
+from .sections import Section
+
 
 class Author(models.Model):
     name = models.CharField(max_length=200, db_index=True)
@@ -90,6 +92,12 @@ class BookSearch(models.Model):
     # "the hobbit | j. r. r. tolkien", in lowercase.
     text = models.CharField(max_length=600)
     popularity = models.PositiveIntegerField(default=0)
+    # Worked out from the book's subjects; empty if none fits. See books/sections.py.
+    section = models.CharField(max_length=12, choices=Section.choices, blank=True, default="")
+
+    class Meta:
+        # Lets the database jump straight to one section, already in order.
+        indexes = [models.Index(fields=["section", "-popularity", "book"], name="search_by_section")]
 
     def __str__(self):
         return self.text

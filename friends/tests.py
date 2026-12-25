@@ -62,7 +62,7 @@ class FriendTests(TestCase):
         self.assertEqual(self.client.post(url).status_code, 404)
 
         self.client.force_login(self.dan)
-        self.assertContains(self.client.get(reverse("friends")), "Friends (1)")
+        self.assertContains(self.client.get(reverse("friends")), '<span class="badge">1</span>')
         self.client.post(url)
         self.assertEqual(friends_of(self.ana).get(), self.dan)
         self.assertEqual(friends_of(self.dan).get(), self.ana)

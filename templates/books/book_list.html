@@ -1,12 +1,22 @@
 {% extends "base.html" %}
 {% load companion %}
 
-{% block title %}Books{% endblock %}
+{% block title %}{{ section_name|default:"Books" }}{% endblock %}
 
 {% block content %}
-<h1>Books</h1>
+<h1>{{ section_name|default:"Books" }}</h1>
+{% if section_about %}<p class="section-about">{{ section_about }}</p>{% endif %}
+
+<nav class="section-tabs" aria-label="Sections">
+  <a href="{% querystring section=None page=None %}"{% if not section %} aria-current="page"{% endif %}>All</a>
+  {% for code, label in book_sections %}
+    <a href="{% querystring section=code page=None %}"{% if section == code %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+
 <form class="search" role="search">
-  <label for="q">Title or author</label>
+  <label for="q">Title or author{% if section %} in {{ section_name }}{% endif %}</label>
+  {% if section %}<input type="hidden" name="section" value="{{ section }}">{% endif %}
   <input id="q" type="search" name="q" value="{{ query }}">
   <button>Search</button>
 </form>
@@ -25,7 +35,13 @@
   {% endif %}
 {% elif query %}
   {% usi "lost" %}
-  <p>No books match “{{ query }}”. Try fewer letters, or <a href="{% url 'book_list' %}">see all books</a>.</p>
+  {% if section %}
+    <p>No {{ section_name }} books match “{{ query }}”. <a href="{% querystring section=None page=None %}">Search every section</a>.</p>
+  {% else %}
+    <p>No books match “{{ query }}”. Try fewer letters, or <a href="{% url 'book_list' %}">see all books</a>.</p>
+  {% endif %}
+{% elif section %}
+  <p>No books in this section yet. <a href="{% url 'book_list' %}">See all books</a>.</p>
 {% else %}
   <p>There are no books yet. Add the samples with <code>python manage.py load_sample_books</code>.</p>
 {% endif %}

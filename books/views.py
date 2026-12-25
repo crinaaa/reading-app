@@ -10,8 +10,10 @@ from django.views.decorators.http import require_POST
 from diary.models import reading_stats
 
 from . import search
+from .featured import featured_books
 from .forms import ProgressForm, ReviewForm
 from .models import Book, Review, UserBook
+from .sections import ABOUT, Section
 
 BOOKS_PER_PAGE = 24
 REVIEWS_SHOWN = 50
@@ -20,31 +22,32 @@ REVIEWS_SHOWN = 50
 def home(request):
     if request.user.is_authenticated:
         return redirect("my_shelves")
-    books = Book.objects.order_by("-popularity", "title", "id").prefetch_related("authors")[:6]
-    return render(request, "books/home.html", {"books": books})
+    return render(request, "books/home.html", {"books": featured_books()})
 
 
 def book_list(request):
     query = request.GET.get("q", "").strip()
-    if query:
-        # Search the slim BookSearch table (see books/search.py), then load
-        # only the 24 books on this page.
-        page = Paginator(search.matching_ids(query), BOOKS_PER_PAGE).get_page(request.GET.get("page"))
-        found = (
-            Book.objects.prefetch_related("authors").defer("description", "subjects")
-            .in_bulk(list(page.object_list))
-        )
-        page.object_list = [found[pk] for pk in page.object_list if pk in found]
-    else:
+    section = request.GET.get("section", "")
+    if section not in Section.values:
+        section = ""
+    # Search the slim BookSearch table (see books/search.py), then load only
+    # the 24 books on this page.
+    ids = search.matching_ids(query, section)
+    page = Paginator(ids, BOOKS_PER_PAGE).get_page(request.GET.get("page"))
+    found = (
         # prefetch_related loads all authors in one extra query, not one per book.
         # defer: descriptions are long, and this page doesn't show them.
-        books = (
-            Book.objects.order_by("-popularity", "title", "id")
-            .prefetch_related("authors")
-            .defer("description", "subjects")
-        )
-        page = Paginator(books, BOOKS_PER_PAGE).get_page(request.GET.get("page"))
-    return render(request, "books/book_list.html", {"page": page, "query": query})
+        Book.objects.prefetch_related("authors").defer("description", "subjects")
+        .in_bulk(list(page.object_list))
+    )
+    page.object_list = [found[pk] for pk in page.object_list if pk in found]
+    return render(request, "books/book_list.html", {
+        "page": page,
+        "query": query,
+        "section": section,
+        "section_name": Section(section).label if section else "",
+        "section_about": ABOUT.get(section, ""),
+    })
 
 
 def show_book(request, book, progress_form=None, review_form=None):

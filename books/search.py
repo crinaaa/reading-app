@@ -11,6 +11,7 @@ from django.db.models.signals import m2m_changed, post_save
 from django.dispatch import receiver
 
 from .models import Author, Book, BookSearch
+from .sections import section_for
 
 BATCH = 1000  # SQL Server accepts at most 2,100 values in one query
 
@@ -24,6 +25,7 @@ def rows_for(books):
         BookSearch(
             book_id=book.pk, popularity=book.popularity,
             text=text_for(book.title, [author.name for author in book.authors.all()]),
+            section=section_for(book.subjects),
         )
         for book in books
     ]
@@ -34,7 +36,7 @@ def refresh(book_ids):
     book_ids = list(book_ids)
     for start in range(0, len(book_ids), BATCH):
         chunk = book_ids[start:start + BATCH]
-        books = Book.objects.filter(pk__in=chunk).only("id", "title", "popularity") \
+        books = Book.objects.filter(pk__in=chunk).only("id", "title", "popularity", "subjects") \
             .prefetch_related("authors")
         with transaction.atomic():
             BookSearch.objects.filter(book_id__in=chunk).delete()
@@ -48,7 +50,7 @@ def rebuild(report=None):
     while True:
         books = list(
             Book.objects.filter(pk__gt=last_id).order_by("pk")
-            .only("id", "title", "popularity").prefetch_related("authors")[:BATCH]
+            .only("id", "title", "popularity", "subjects").prefetch_related("authors")[:BATCH]
         )
         if not books:
             return done
@@ -58,12 +60,17 @@ def rebuild(report=None):
             report(f"  search table: {done:,} books")
 
 
-def matching_ids(query):
-    """Ids of books whose title or author contains query, most popular first."""
-    return (
-        BookSearch.objects.filter(text__contains=query.casefold())
-        .order_by("-popularity", "book_id").values_list("book_id", flat=True)
-    )
+def matching_ids(query="", section=""):
+    """Ids of books in a section whose title or author contains query.
+
+    Both are optional. The most popular books come first.
+    """
+    rows = BookSearch.objects.order_by("-popularity", "book_id")
+    if section:
+        rows = rows.filter(section=section)
+    if query:
+        rows = rows.filter(text__contains=query.casefold())
+    return rows.values_list("book_id", flat=True)
 
 
 # ---------------------------------------------------------------- signals

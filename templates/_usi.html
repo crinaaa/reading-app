@@ -1,22 +1,28 @@
-{# Usi the teddy bear with a speech bubble. See books/templatetags/companion.py #}
-<div class="usi">
-  <svg viewBox="0 0 124 112" aria-hidden="true">
-    <path class="usi-star" d="M104 6Q105 11 110 12Q105 13 104 18Q103 13 98 12Q103 11 104 6Z"/>
-    <ellipse class="usi-fur" cx="60" cy="90" rx="27" ry="22"/>
-    <ellipse class="usi-light" cx="60" cy="92" rx="15" ry="13"/>
-    <circle class="usi-fur" cx="38" cy="20" r="10"/><circle class="usi-fur" cx="82" cy="20" r="10"/>
-    <circle class="usi-ear" cx="38" cy="20" r="5.5"/><circle class="usi-ear" cx="82" cy="20" r="5.5"/>
-    <circle class="usi-fur" cx="60" cy="42" r="25"/>
-    <circle class="usi-cheek" cx="43" cy="50" r="4.5"/><circle class="usi-cheek" cx="77" cy="50" r="4.5"/>
-    <ellipse class="usi-light" cx="60" cy="52" rx="12" ry="9"/>
-    <circle class="usi-eye" cx="50" cy="39" r="3.2"/><circle class="usi-eye" cx="70" cy="39" r="3.2"/>
-    <circle class="usi-shine" cx="51" cy="38" r="1"/><circle class="usi-shine" cx="71" cy="38" r="1"/>
-    <ellipse class="usi-nose" cx="60" cy="48" rx="4.5" ry="3.2"/>
-    <path class="usi-line" d="M60 51V54M60 54Q57 57 54 55M60 54Q63 57 66 55"/>
-    <path class="usi-cover" d="M60 88C50 79 32 79 18 83V108C32 104 50 104 60 111C70 104 88 104 102 108V83C88 79 70 79 60 88Z"/>
-    <path class="usi-page" d="M60 86C50 78 34 78 22 81V103C34 100 50 100 60 107C70 100 86 100 98 103V81C86 78 70 78 60 86Z"/>
-    <path class="usi-text" d="M60 87V106M30 87Q42 85 52 90M30 93Q42 91 52 96M68 90Q78 85 90 87M68 96Q78 91 90 93"/>
-    <ellipse class="usi-fur" cx="26" cy="83" rx="8.5" ry="6.5"/><ellipse class="usi-fur" cx="94" cy="83" rx="8.5" ry="6.5"/>
+{# Usi the teddy bear, as a small framed portrait. See books/templatetags/companion.py #}
+<figure class="usi">
+  <svg viewBox="0 0 120 146" aria-hidden="true">
+    <path class="usi-frame" d="M60 1L64 8H56ZM60 10A56 67 0 1 0 60 144A56 67 0 1 0 60 10Z"/>
+    <ellipse class="usi-wall" cx="60" cy="77" rx="49" ry="60"/>
+    <ellipse class="usi-inner" cx="60" cy="77" rx="46" ry="57"/>
+    <clipPath id="usi-oval"><ellipse cx="60" cy="77" rx="46" ry="57"/></clipPath>
+    <g clip-path="url(#usi-oval)">
+      <path class="usi-star" d="M92 42Q93 47 98 48Q93 49 92 54Q91 49 86 48Q91 47 92 42Z"/>
+      <circle class="usi-fur" cx="42" cy="46" r="8.500"/><circle class="usi-fur" cx="78" cy="46" r="8.500"/>
+      <circle class="usi-ear" cx="42" cy="46" r="4.500"/><circle class="usi-ear" cx="78" cy="46" r="4.500"/>
+      <ellipse class="usi-fur" cx="60" cy="112" rx="29" ry="27"/>
+      <circle class="usi-fur" cx="60" cy="65" r="22.500"/>
+      <path class="usi-seam" d="M60 43V57"/>
+      <ellipse class="usi-light" cx="60" cy="74" rx="10.500" ry="8"/>
+      <circle class="usi-eye" cx="51" cy="63" r="2.300"/><circle class="usi-eye" cx="69" cy="63" r="2.300"/>
+      <path class="usi-glasses" d="M44.500 63A6.500 6.500 0 1 0 57.500 63A6.500 6.500 0 1 0 44.500 63M62.500 63A6.500 6.500 0 1 0 75.500 63A6.500 6.500 0 1 0 62.500 63M57.500 62Q60 60 62.500 62"/>
+      <ellipse class="usi-nose" cx="60" cy="70.500" rx="3.600" ry="2.500"/>
+      <path class="usi-line" d="M60 73V76M60 76Q58 78 55.500 77M60 76Q62 78 64.500 77"/>
+      <path class="usi-bow" d="M60 90L49 84V97ZM60 90L71 84V97Z"/><circle class="usi-bow" cx="60" cy="90.500" r="2.800"/>
+      <path class="usi-cover" d="M60 113C51 106 35 105 21 109V146H99V109C85 105 69 106 60 113Z"/>
+      <path class="usi-page" d="M60 111C51 104 37 103 25 106V140H95V106C83 103 69 104 60 111Z"/>
+      <path class="usi-text" d="M60 112V140M32 112Q44 110 54 115M32 118Q44 116 54 121M66 115Q76 110 88 112M66 121Q76 116 88 118"/>
+      <ellipse class="usi-fur" cx="30" cy="110" rx="7.500" ry="6"/><ellipse class="usi-fur" cx="90" cy="110" rx="7.500" ry="6"/>
+    </g>
   </svg>
-  <p>{{ line }}</p>
-</div>
+  <figcaption>{{ line }}</figcaption>
+</figure>

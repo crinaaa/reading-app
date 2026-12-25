@@ -1,48 +1,76 @@
 {# One bookcase. Needs case (a list of shelves) and layout (the measurements). #}
-<svg class="bookcase" viewBox="0 0 {{ layout.CASE_WIDTH }} {{ layout.CASE_HEIGHT }}" role="group" aria-label="Bookcase">
-  <rect class="wood" width="{{ layout.CASE_WIDTH }}" height="{{ layout.CASE_HEIGHT }}" rx="5"/>
-  <rect class="back" x="{{ layout.SIDE }}" y="{{ layout.SIDE }}" width="{{ layout.SHELF_WIDTH }}" height="{{ layout.CASE_HEIGHT }}"/>
+<svg class="bookcase" viewBox="{{ layout.VIEW_BOX }}" role="group" aria-label="Bookcase">
+  <defs>
+    <linearGradient id="walnut" x2="0" y2="1"><stop stop-color="#6d4a35"/><stop offset="1" stop-color="#472d20"/></linearGradient>
+    <linearGradient id="post"><stop stop-color="#3a241a"/><stop offset=".45" stop-color="#6d4a35"/><stop offset="1" stop-color="#3a241a"/></linearGradient>
+    {# Rounds the back of a book: dark at the edges, light left of the middle. #}
+    <linearGradient id="round"><stop stop-opacity=".5"/><stop offset=".3" stop-color="#fff" stop-opacity=".13"/><stop offset=".6" stop-opacity="0"/><stop offset="1" stop-opacity=".55"/></linearGradient>
+    <linearGradient id="gloom" x2="0" y2="1"><stop stop-opacity=".6"/><stop offset=".45" stop-opacity="0"/></linearGradient>
+    <radialGradient id="candle-glow"><stop stop-color="#ffcf7d" stop-opacity=".42"/><stop offset="1" stop-color="#ffcf7d" stop-opacity="0"/></radialGradient>
+  </defs>
+
+  {# The carved top: an arch with a moon, two scrolls and finials #}
+  <g class="crown">
+    <path fill="url(#walnut)" d="M4-12C70-14 104-22 136-42C166-62 200-74 240-74S314-62 344-42C376-22 410-14 476-12Z"/>
+    <path class="gilt" d="M34-19C92-22 118-30 146-48C174-64 204-68 240-68S306-64 334-48C362-30 388-22 446-19"/>
+    <circle class="hollow" cx="240" cy="-41" r="21"/><circle class="gilt" cx="240" cy="-41" r="21"/>
+    <path class="gold" d="M246-56A15.500 15.500 0 1 0 246-26A12.500 12.500 0 1 1 246-56Z"/>
+    <path class="gold" d="M249-48Q250-42.500 255.500-41.500Q250-40.500 249-35Q248-40.500 242.500-41.500Q248-42.500 249-48Z"/>
+    <path class="gilt" d="M206-36C188-38 178-32 166-28C156-25 150-29 152-34S162-38 164-33M206-32C194-30 188-24 178-22M274-36C292-38 302-32 314-28C324-25 330-29 328-34S318-38 316-33M274-32C286-30 292-24 302-22"/>
+    <path fill="url(#post)" d="M4-12C4-22 1-26 8-32C2-40 6-48 12-52C18-48 22-40 16-32C23-26 20-22 20-12ZM460-12C460-22 457-26 464-32C458-40 462-48 468-52C474-48 478-40 472-32C479-26 476-22 476-12Z"/>
+    <rect fill="url(#walnut)" x="-10" y="-13" width="{{ layout.CORNICE_WIDTH }}" height="7" rx="2"/>
+    <rect class="wood" x="-6" y="-6" width="492" height="8"/>
+  </g>
+
+  <rect class="back" width="{{ layout.CASE_WIDTH }}" height="{{ layout.CASE_HEIGHT }}"/>
   {% for shelf in case %}
-    {% if shelf.decoration == "plant" %}
+    <rect fill="url(#gloom)" x="{{ layout.SIDE }}" y="{{ shelf.top }}" width="{{ layout.SHELF_WIDTH }}" height="{{ layout.SHELF_HEIGHT }}"/>
+    {% if shelf.decoration == "candle" %}
       <g transform="translate({{ shelf.decoration_x }} {{ shelf.y }})">
-        <g class="leaf">
-          <path d="M48-38C40-70 26-88 12-92C14-68 26-48 48-38Z"/>
-          <path d="M48-38C46-76 52-102 60-114C70-90 66-62 48-38Z"/>
-          <path d="M48-38C58-64 72-78 88-80C86-58 72-42 48-38Z"/>
-        </g>
-        <path class="pot" d="M28-40H68L62 0H34Z"/><rect class="pot-rim" x="24" y="-46" width="48" height="10" rx="2"/>
+        <circle fill="url(#candle-glow)" cx="50" cy="-98" r="66"/>
+        <path class="wax" d="M43-80C43-84 57-84 57-80V-34H43ZM43-72C39-70 40-58 43-60"/>
+        <path class="wick" d="M50-83V-88"/>
+        <path class="flame" d="M50-112C57-102 58-96 56-91C54-86 46-86 44-91C42-96 46-102 50-112Z"/><path class="flame-heart" d="M50-101C53-96 53.500-93 52.500-90.500C51.500-88 48.500-88 47.500-90.500C46.500-93 47-96 50-101Z"/>
+        <path class="brass" d="M34-36H66L61-29H39ZM46-29H54L52-20L55-12H45L48-20ZM26-8C26-13 74-13 74-8L70 0H30Z"/>
+        <path class="brass-line" d="M73-8C86-14 88-1 74-3"/>
       </g>
-    {% elif shelf.decoration == "bear" %}
-      {# Usi, asleep on the shelf #}
-      <g class="shelf-bear" transform="translate({{ shelf.decoration_x }} {{ shelf.y }})">
-        <ellipse class="usi-fur" cx="46" cy="-27" rx="25" ry="25"/>
-        <ellipse class="usi-light" cx="46" cy="-24" rx="13" ry="13"/>
-        <ellipse class="usi-fur" cx="29" cy="-6" rx="10" ry="7"/><ellipse class="usi-fur" cx="63" cy="-6" rx="10" ry="7"/>
-        <ellipse class="usi-light" cx="29" cy="-6" rx="5" ry="4"/><ellipse class="usi-light" cx="63" cy="-6" rx="5" ry="4"/>
-        <circle class="usi-fur" cx="31" cy="-83" r="8"/><circle class="usi-fur" cx="61" cy="-83" r="8"/>
-        <circle class="usi-ear" cx="31" cy="-83" r="4"/><circle class="usi-ear" cx="61" cy="-83" r="4"/>
-        <circle class="usi-fur" cx="46" cy="-66" r="21"/>
-        <ellipse class="usi-light" cx="46" cy="-58" rx="10" ry="7.5"/>
-        <ellipse class="usi-nose" cx="46" cy="-61" rx="3.8" ry="2.8"/>
-        <path class="usi-line" d="M36 -69Q39 -66 42 -69M50 -69Q53 -66 56 -69M46 -58.5Q44 -56 42 -57.5M46 -58.5Q48 -56 50 -57.5"/>
-        <text class="zzz" x="70" y="-92">z</text><text class="zzz small" x="80" y="-102">z</text>
-      </g>
-    {% elif shelf.decoration == "lamp" %}
+    {% elif shelf.decoration == "globe" %}
       <g transform="translate({{ shelf.decoration_x }} {{ shelf.y }})">
-        <circle class="glow" cx="48" cy="-62" r="46"/>
-        <path class="lamp-base" d="M45-60H51V-8H64V0H32V-8H45Z"/>
-        <path class="shade" d="M32-100H64L80-54H16Z"/>
+        <circle class="globe" cx="48" cy="-62" r="31"/>
+        <path class="lands" d="M33-85C41-91 48-88 46-82C44-77 37-78 36-71C35-65 27-66 25-72C25-78 29-83 33-85ZM54-78C61-83 71-77 74-69C75-63 68-62 65-58C62-53 63-46 57-46C52-47 54-55 51-60C48-66 50-74 54-78ZM30-52C35-55 41-51 40-46C39-42 35-41 32-44Z"/>
+        <path class="meridian" d="M48-93A13 31 0 0 0 48-31A13 31 0 0 0 48-93M17-62H79M22-78Q48-70 74-78M22-46Q48-38 74-46"/>
+        <path class="brass-line wide" d="M62-99A40 40 0 1 1 25-29"/>
+        <path class="brass" d="M44-22H52V-10L60-6V0H36V-6L44-10ZM57-103A5 5 0 1 0 66-100A5 5 0 1 0 57-103"/>
+      </g>
+    {% elif shelf.decoration == "hourglass" %}
+      <g transform="translate({{ shelf.decoration_x }} {{ shelf.y }})">
+        <path class="glass" d="M32-92C32-68 46-62 46-52S32-36 32-12H64C64-36 50-42 50-52S64-68 64-92Z"/>
+        <path class="sand" d="M37-74C40-66 46-61 47-53H49C50-61 56-66 59-74ZM34-12C36-26 44-28 48-32C52-28 60-26 62-12Z"/><path class="sand-line" d="M48-53V-30"/>
+        <path class="brass" d="M22-102H74V-92H22ZM22-12H74V0H22Z"/>
+        <path class="brass-line wide" d="M27-92V-12M69-92V-12"/>
       </g>
     {% endif %}
 
     {% for spine in shelf.spines %}
       <a class="spine{% if spine.faded %} faded{% endif %}" href="{% url 'book_detail' spine.book_id %}" aria-label="{{ spine.title }}{% if spine.ribbon %} (reading now){% endif %}">
         <title>{{ spine.title }}</title>
-        <rect x="{{ spine.x }}" y="{{ spine.y }}" width="{{ spine.width }}" height="{{ spine.height }}" rx="2" fill="{{ spine.fill }}"/>
-        {% if spine.bands %}
-          <path class="bands" d="M{{ spine.x }} {{ spine.y|add:6 }}h{{ spine.width }}m0 4h-{{ spine.width }}M{{ spine.x }} {{ shelf.y|add:-6 }}h{{ spine.width }}m0-4h-{{ spine.width }}"/>
-        {% endif %}
-        <g transform="translate({{ spine.middle_x }} {{ spine.middle_y }}) rotate(90)" font-size="{{ spine.font_size }}">
+        <g transform="translate({{ spine.x }} {{ spine.y }})">
+          <rect class="leather" width="{{ spine.width }}" height="{{ spine.height }}" rx="2.500" fill="{{ spine.fill }}"/>
+          {% if spine.binding == "label" %}
+            <rect class="label" y="19" width="{{ spine.width }}" height="{{ spine.label_height }}"/>
+            <path class="tooling" d="M0 19H{{ spine.width }}M0 {{ spine.label_end }}H{{ spine.width }}M0 9H{{ spine.width }}M0 {{ spine.foot }}H{{ spine.width }}"/>
+          {% elif spine.binding == "bands" %}
+            <path class="hub" d="M0 8H{{ spine.width }}M0 16H{{ spine.width }}M0 {{ spine.foot }}H{{ spine.width }}M0 {{ spine.label_end }}H{{ spine.width }}"/>
+            <path class="tooling" d="M0 4.500H{{ spine.width }}M0 19.500H{{ spine.width }}"/>
+          {% elif spine.binding == "star" %}
+            <path class="tooling" d="M0 5H{{ spine.width }}M0 {{ spine.foot|add:4 }}H{{ spine.width }}"/>
+            <path class="tooled" transform="translate({{ spine.half_width }} {{ spine.foot|add:-4 }})" d="M0-5Q.9-.9 5 0Q.9.9 0 5Q-.9.9-5 0Q-.9-.9 0-5Z"/>
+          {% else %}
+            <path class="tooling" d="M0 6H{{ spine.width }}M0 9H{{ spine.width }}M0 {{ spine.foot }}H{{ spine.width }}M0 {{ spine.foot|add:3 }}H{{ spine.width }}"/>
+          {% endif %}
+          <rect class="shine" width="{{ spine.width }}" height="{{ spine.height }}" rx="2.500" fill="url(#round)"/>
+        </g>
+        <g class="spine-title" transform="translate({{ spine.middle_x }} {{ spine.middle_y }}) rotate(90)" font-size="{{ spine.font_size }}">
           {% for line, offset in spine.placed_lines %}<text y="{{ offset }}">{{ line }}</text>{% endfor %}
         </g>
         {% if spine.ribbon %}
@@ -50,7 +78,19 @@
         {% endif %}
       </a>
     {% endfor %}
-    <rect class="wood" y="{{ shelf.y }}" width="{{ layout.CASE_WIDTH }}" height="{{ layout.PLANK }}"/>
-    <rect class="shadow" x="{{ layout.SIDE }}" y="{{ shelf.y|add:9 }}" width="{{ layout.SHELF_WIDTH }}" height="3"/>
+    <rect fill="url(#walnut)" x="{{ layout.SIDE }}" y="{{ shelf.y }}" width="{{ layout.SHELF_WIDTH }}" height="{{ layout.PLANK }}"/>
+    <path class="gilt faint" d="M{{ layout.SIDE }} {{ shelf.y|add:6 }}h{{ layout.SHELF_WIDTH }}"/>
   {% endfor %}
+
+  {# The two carved posts, then the feet #}
+  <g class="posts">
+    <rect fill="url(#post)" width="{{ layout.SIDE }}" height="{{ layout.CASE_HEIGHT }}"/>
+    <rect fill="url(#post)" x="{{ layout.RIGHT_POST }}" width="{{ layout.SIDE }}" height="{{ layout.CASE_HEIGHT }}"/>
+    <path class="flute" d="M5 14V{{ layout.FLUTE_END }}M8 14V{{ layout.FLUTE_END }}M11 14V{{ layout.FLUTE_END }}M469 14V{{ layout.FLUTE_END }}M472 14V{{ layout.FLUTE_END }}M475 14V{{ layout.FLUTE_END }}"/>
+  </g>
+  <g transform="translate(0 {{ layout.CASE_HEIGHT }})">
+    <rect fill="url(#walnut)" x="-8" width="496" height="16" rx="2"/>
+    <path class="gilt" d="M4 8H476"/>
+    <path fill="url(#post)" d="M-4 16H34C32 22 26 24 24 32H2C4 26-2 24-4 16ZM484 16H446C448 22 454 24 456 32H478C476 26 482 24 484 16Z"/>
+  </g>
 </svg>

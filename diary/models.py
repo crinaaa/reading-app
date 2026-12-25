@@ -34,8 +34,8 @@ class DiaryEntry(models.Model):
         return f"{self.user}, {self.date}: {self.book}"
 
 
-def reading_stats(user, days=28):
-    """Everything the streak box shows."""
+def reading_stats(user):
+    """Everything the streak box and its calendar show."""
     # localdate() uses the reader's own time zone (see accounts/middleware.py).
     today = timezone.localdate()
     # SELECT date, SUM(pages_read) ... GROUP BY date
@@ -43,12 +43,20 @@ def reading_stats(user, days=28):
         user.diary.order_by("date").values("date").annotate(pages=Sum("pages_read"))
         .values_list("date", "pages")
     )
-    recent = [today - timedelta(days=n) for n in range(days - 1, -1, -1)]
+    current = current_streak(pages_by_date, today)
+    # The streak ends today, or yesterday if today has no entry yet.
+    last = today if today in pages_by_date else today - timedelta(days=1)
     return {
-        "current": current_streak(pages_by_date, today),
+        "current": current,
         "longest": longest_streak(pages_by_date),
         "pages_today": pages_by_date.get(today, 0),
         "wrote_today": today in pages_by_date,
         "goal": user.daily_goal,
-        "days": [{"date": day, "pages": pages_by_date.get(day, 0)} for day in recent],
+        # For static/streak.js. "start" is the first day of the streak that's
+        # still going, or None. Older days are in "written" but don't glow.
+        "calendar": {
+            "today": today.isoformat(),
+            "start": (last - timedelta(days=current - 1)).isoformat() if current else None,
+            "written": {day.isoformat(): pages for day, pages in pages_by_date.items()},
+        },
     }

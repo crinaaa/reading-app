@@ -14,6 +14,7 @@
   <div>
     <h1>{{ book.title }}</h1>
     <p class="muted">{{ book.author_names }}{% if book.first_published %}, first published {{ book.first_published }}{% endif %}</p>
+    {% if book.search_row.section %}<p>Section: <a href="{% url 'book_list' %}?section={{ book.search_row.section }}">{{ book.search_row.get_section_display }}</a></p>{% endif %}
     {% if summary.count %}
       <p>{% include "books/_stars.html" with stars=summary.average %}
         {{ summary.average|floatformat:2 }} from {{ summary.count }} rating{{ summary.count|pluralize }}</p>
