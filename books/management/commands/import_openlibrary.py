@@ -126,7 +126,7 @@ class Command(BaseCommand):
         except (EOFError, gzip.BadGzipFile) as error:
             raise CommandError(
                 f"A file is damaged or only partly downloaded. Download it again. ({error})"
-            )
+            ) from error
 
         self.save_authors(author_names)
         self.save_books(works, author_names)
@@ -217,7 +217,7 @@ class Command(BaseCommand):
         imported = set(
             Book.objects.exclude(openlibrary_key=None).values_list("openlibrary_key", flat=True)
         )
-        # Sample books from phase 1. We complete these instead of adding a
+        # Books added by load_sample_books. We complete these instead of adding a
         # second copy, so they stay on people's shelves.
         samples = {
             (book.title.casefold(), author.name.casefold()): book

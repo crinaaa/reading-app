@@ -1,119 +1,159 @@
 # USI: Under Starlit Ink
 
-A web app for tracking and sharing your reading. Named after Usi, a teddy bear.
+[![Test and deploy](https://github.com/crinaaa/reading-app/actions/workflows/main_usi-reads.yml/badge.svg)](https://github.com/crinaaa/reading-app/actions/workflows/main_usi-reads.yml)
 
-Accounts, four shelves, reading progress, quarter-star ratings, reviews, a private
-reading diary that keeps your streak, a drawing
-of your library, and friends to compare it with.
+A reading tracker where your books fill an old wooden bookcase. Shelve what you
+read, keep a diary, test yourself with quizzes, and compare libraries with
+friends. The catalogue has over 73,000 books from Open Library.
 
-## Run it
+**[Open the live site](https://usi-reads-ebeeesbkf2eqcmen.spaincentral-01.azurewebsites.net)**
+(it runs on a free plan, so the first page can take a minute to wake up)
 
-You need Python 3.10 to 3.14. Open a terminal in this folder.
+![A reader's library, drawn as a wooden bookcase with their books sorted by colour](docs/screenshots/library.jpg)
 
-**1. Create a virtual environment** (a private set of packages for this project)
+**Built with** Python, Django 5.2, SQL Server, JavaScript, HTML and CSS.
+**Runs on** Azure App Service and Azure SQL, deployed with GitHub Actions.
 
-Windows:
+## What it does
 
-    py -m venv venv
-    venv\Scripts\activate
+- **Shelves:** reading now, want to read, read, and did not finish, with page progress.
+- **Reviews:** ratings in quarter stars, spoiler warnings, and a new review for each reread.
+- **Library:** the books you've read become spines in a bookcase. Longer books are thicker.
+- **Diary:** a private entry for each reading day, with a streak and a calendar.
+- **Quizzes and flashcards:** over 800 hand-written questions about 73 popular books,
+  simple automatic ones for the rest, and private ones you write yourself.
+- **Friends:** see which books you share and how closely your ratings agree.
 
-macOS or Linux:
+| | |
+|---|---|
+| ![Thriller section with book covers](docs/screenshots/books.jpg) | ![A book's page with its description](docs/screenshots/book.jpg) |
+| ![Diary with the streak calendar open](docs/screenshots/diary.jpg) | ![A multiple-choice quiz](docs/screenshots/quiz.jpg) |
+| ![Two libraries side by side, shared books lit up](docs/screenshots/compare.jpg) | ![The home page](docs/screenshots/home.jpg) |
 
-    python3 -m venv venv
-    source venv/bin/activate
+It works on phones too:
 
-If PowerShell blocks the activate script, use Command Prompt instead.
+<p>
+  <img src="docs/screenshots/phone-library.jpg" width="240" alt="Library on a phone">
+  <img src="docs/screenshots/phone-diary.jpg" width="240" alt="Diary on a phone">
+  <img src="docs/screenshots/phone-quiz.jpg" width="240" alt="Quiz on a phone">
+</p>
 
-**2. Install, create the tables, add the books and start**
+## How it fits together
 
-    pip install -r requirements.txt
-    python manage.py migrate
-    python manage.py load_sample_books
-    python manage.py runserver
+```mermaid
+flowchart LR
+    Reader([Reader]) -->|HTTPS| App
+    subgraph Azure
+        App["Django app<br/>gunicorn, WhiteNoise"] --> DB[(Azure SQL)]
+        App --> Covers[("Saved covers")]
+    end
+    App -->|first request for a cover| OL[Open Library]
+    Dumps["Open Library<br/>data dumps"] -->|import command| DB
+    Push[Push to main] --> Tests[GitHub Actions:<br/>lint and tests] -->|only if they pass| App
+```
 
-Open http://127.0.0.1:8000 and create an account. Ctrl+C stops the server.
+Each feature is its own Django app. The main tables:
 
-**3. Optional: use the admin panel**
+```mermaid
+erDiagram
+    USER ||--o{ USERBOOK : shelves
+    USER ||--o{ REVIEW : writes
+    USER ||--o{ DIARYENTRY : writes
+    USER ||--o{ QUIZATTEMPT : takes
+    USER ||--o{ FRIENDSHIP : "asks or accepts"
+    BOOK }o--o{ AUTHOR : "written by"
+    BOOK ||--o{ USERBOOK : "is on"
+    BOOK ||--o{ REVIEW : has
+    BOOK ||--o{ DIARYENTRY : "is about"
+    BOOK ||--o{ QUESTION : has
+    BOOK ||--o{ FLASHCARD : has
+    BOOK ||--o{ QUIZATTEMPT : "is about"
+    BOOK ||--|| BOOKSEARCH : "is found by"
+```
 
-    python manage.py createsuperuser
+## Interesting problems
 
-Then log in at http://127.0.0.1:8000/admin/ to add or edit books.
+**Searching 73,000 books.** Looking for a word anywhere in a title
+(`LIKE '%word%'`) can't use an index, so every row is read. Those rows also held
+the long descriptions, which made it slow. Search now reads a slim table with
+only titles and authors, kept up to date by Django signals, and the section
+pages use an index on section and popularity.
+([`books/search.py`](books/search.py))
 
-## Switch to SQL Server
+**Importing files too big for memory.** The Open Library dumps are read line by
+line while still compressed. A heap keeps only the most popular books, and they
+are saved in batches. The import can be stopped and run again.
+([`import_openlibrary.py`](books/management/commands/import_openlibrary.py))
 
-The app starts on SQLite, a database in a single file, so you can run it
-before installing anything else.
+**Streaks that can't go wrong.** A stored counter breaks when an entry is
+deleted. Streaks are worked out from the diary dates each time, in O(n) with a
+set, using the reader's own time zone to decide when a day ends.
+([`diary/streaks.py`](diary/streaks.py))
 
-1. Install SQL Server and SSMS.
-2. In SSMS, run `CREATE DATABASE ReadingApp;`
-3. Copy `.env.example` to `.env`.
-4. In `.env`, set `DB_ENGINE=sqlserver` and set `DB_HOST` to the server name
-   SSMS shows when you connect.
-5. Run `migrate` and `load_sample_books` again. The new database starts empty,
-   so sign up again too.
+**Covers without database queries.** The first request for a cover saves a copy.
+After that it is sent with no session, user or book lookup, which saves about 50
+queries on a page with 24 covers. ([`books/covers.py`](books/covers.py))
 
-On Linux, also run `sudo apt install unixodbc`. If the error mentions
-`libodbc` on macOS, run `brew install unixodbc`.
+**A bookcase made of arithmetic.** Sizes, colours and positions are worked out
+in plain Python and drawn as SVG by a template, so the layout is tested without
+a browser. ([`library/layout.py`](library/layout.py))
 
-If it can't connect, check that the SQL Server service is running and that
-TCP/IP is enabled in SQL Server Configuration Manager.
+**Rules the database enforces.** Unique and check constraints stop duplicate
+shelves, invalid ratings and double friendships, even when two requests arrive
+at the same moment.
 
-## Import books from Open Library
+## Run it on your computer
 
-1. From https://openlibrary.org/developers/dumps download the **works**,
-   **authors**, **ratings** and **reading log** files into one folder. Don't
-   unzip them.
-2. Create the new columns:
+You need Python 3.10 or newer. It starts on SQLite with 200 sample books, so
+there is nothing else to install.
 
-       python manage.py migrate
+```
+git clone https://github.com/crinaaa/reading-app.git
+cd reading-app
+python -m venv venv
+venv\Scripts\activate          # macOS and Linux: source venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py load_sample_books
+python manage.py runserver
+```
 
-3. Do a trial run with part of the works file:
+Then open http://127.0.0.1:8000.
 
-       python manage.py import_openlibrary "C:\path\to\folder" --quick
+More guides:
+- [Use SQL Server and import the full catalogue](docs/database.md)
+- [Put it online with Azure](docs/deployment.md)
 
-4. If the books look right on the site, run it in full:
+## Tests
 
-       python manage.py import_openlibrary "C:\path\to\folder"
+```
+python manage.py test
+```
 
-It keeps the 75,000 most popular books that have a description. Change that
-with `--limit 50000`. You can stop it and run it again: books that are already
-in the database are skipped.
-
-## Put it online
-
-See [DEPLOY.md](DEPLOY.md) for hosting on Azure.
+160 tests cover the rules, the pages and the import. GitHub Actions runs them,
+together with [Ruff](https://docs.astral.sh/ruff/) for code style, on every
+push to `main`. The new version goes live only if everything passes.
 
 ## Where things are
 
-| Path | What it does |
+| Folder | What's inside |
 |---|---|
-| `books/models.py` | The tables. Start reading here |
-| `books/views.py` | What happens when a page is opened or a button is pressed |
-| `books/urls.py` | Which address runs which view |
-| `templates/` | The HTML |
-| `static/style.css` | The look |
-| `diary/` | Diary entries and streaks. `streaks.py` is a good short read |
-| `library/` | The bookcase drawing. `layout.py` decides where each book goes |
-| `friends/` | Friend requests and comparing libraries. `comparison.py` does the maths |
-| `quizzes/` | Question bank, quizzes and flashcards. `models.py` explains how marking works |
-| `accounts/` | Sign up, log in, settings |
-| `config/settings.py` | Settings, including the database |
+| `accounts/` | Sign up, log in, settings and time zones |
+| `books/` | Catalogue, search, sections, shelves, reviews, covers, import |
+| `library/` | The bookcase layout |
+| `diary/` | Diary entries and streaks |
+| `friends/` | Friend requests and comparing libraries |
+| `quizzes/` | Question bank, quizzes and flashcards |
+| `templates/`, `static/` | HTML, CSS, JavaScript and fonts |
+| `config/` | Settings and the main address list |
+| `docs/` | Guides and screenshots |
 
-Follow one click through the code: the button in
-`templates/books/book_detail.html` sends a POST, `books/urls.py` routes it to
-`set_status` in `books/views.py`, and that calls `move_to` in
-`books/models.py`.
+## Credits
 
-## Everyday commands
+Book data and covers come from [Open Library](https://openlibrary.org). The
+fonts are EB Garamond and Libre Caslon Display, under the
+[SIL Open Font License](static/fonts).
 
-| Command | When |
-|---|---|
-| `python manage.py test` | After changing code |
-| `python manage.py makemigrations` | After changing `models.py` |
-| `python manage.py migrate` | After `makemigrations` |
+USI is named after Usi, a teddy bear, who appears throughout the site.
 
-## Not included yet
-
-- Password reset by email. Until then, reset one with
-  `python manage.py changepassword <username>`.
-- Settings for a public website. This setup is for your own computer.
+Made by Crina Joldescu.

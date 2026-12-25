@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from accounts.models import User
 
-from .models import Author, Book, UserBook
+from ..models import Author, Book, UserBook
 
 Status = UserBook.Status
 

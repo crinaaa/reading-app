@@ -96,7 +96,7 @@ class Spine:
         """Each line of the title with its distance from the middle of the spine."""
         # The drawing is turned sideways, so a negative distance is the right side.
         offsets = [-8, 8] if len(self.lines) == 2 else [0]
-        return list(zip(self.lines, offsets))
+        return list(zip(self.lines, offsets, strict=False))
 
     @property
     def ribbon_x(self):

@@ -1,0 +1,13 @@
+# Settings for Ruff, which checks the code style. Run it with: ruff check .
+[tool.ruff]
+line-length = 120
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+# E and F: mistakes and style, I: import order, B: likely bugs,
+# UP: outdated Python, DJ: Django advice.
+select = ["E", "F", "I", "B", "UP", "DJ"]
+
+[tool.ruff.lint.per-file-ignores]
+# One quiz question per line is easier to read and edit than wrapped lines.
+"quizzes/*_questions.py" = ["E501"]

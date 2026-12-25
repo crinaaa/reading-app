@@ -4,6 +4,8 @@ from zoneinfo import available_timezones
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 
+from .models import User
+
 
 @cache
 def all_timezones():
@@ -15,7 +17,6 @@ def all_timezones():
 def timezone_choices():
     return [(zone, zone.replace("_", " ")) for zone in sorted(all_timezones())]
 
-from .models import User
 
 
 class SignUpForm(UserCreationForm):

@@ -5,7 +5,7 @@ from urllib.error import HTTPError, URLError
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from .models import Book
+from ..models import Book
 
 JPEG = b"\xff\xd8\xff\xe0 a tiny pretend image"
 

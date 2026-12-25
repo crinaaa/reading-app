@@ -1,7 +1,7 @@
 # Putting the reading app online with Azure
 
 You'll end up with the app at an address like
-`https://reading-app-crina.azurewebsites.net`, running on Azure with your
+`https://your-app-name.azurewebsites.net`, running on Azure with your
 data in Azure SQL Database. Your computer can be off.
 
 Plan for about an hour the first time. Do the steps in order.
@@ -17,7 +17,7 @@ charged. Each section notes the setting that keeps it free.
 Azure takes the code from GitHub and updates the site every time you push.
 
 1. Create an account at https://github.com if you don't have one.
-2. Click **New repository**. Name it `reading-app`, choose **Private**, and
+2. Click **New repository**. Name it `reading-app`, and
    don't add a README or .gitignore. Click **Create repository**.
 3. In PowerShell, inside your `reading-app` folder (the one with `manage.py`),
    using your own GitHub username:
@@ -52,8 +52,8 @@ Azure takes the code from GitHub and updates the site every time you push.
      Everything for this app goes in this group.
    - **Database name:** `ReadingApp`
    - **Server:** click *Create new*.
-     - **Server name:** something unique, such as `reading-app-crina`.
-       Write down the full name: `reading-app-crina.database.windows.net`.
+     - **Server name:** something unique, such as `your-app-name`.
+       Write down the full name: `your-app-name.database.windows.net`.
      - **Location:** one near you, such as *West Europe*. Use the same
        region for the web app later.
      - **Authentication:** *Use SQL authentication*. Choose an admin login,
@@ -80,7 +80,7 @@ This moves your accounts, shelves, reviews, diary and books.
 
        DB_ENGINE=sqlserver
        DB_NAME=ReadingApp
-       DB_HOST=reading-app-crina.database.windows.net
+       DB_HOST=your-app-name.database.windows.net
        DB_USER=readingadmin
        DB_PASSWORD=your-database-password
        DB_TRUST_SERVER_CERTIFICATE=false
@@ -110,7 +110,7 @@ address**, and **Save**.
    **Web App**.
 2. **Basics** tab:
    - **Resource group:** `reading-app`
-   - **Name:** something unique, such as `reading-app-crina`. This becomes
+   - **Name:** something unique, such as `your-app-name`. This becomes
      your address.
    - **Publish:** Code
    - **Runtime stack:** Python 3.12
@@ -142,7 +142,7 @@ your computer too, so your next push doesn't clash:
    | `SECRET_KEY` | the key from step 1 |
    | `DB_ENGINE` | `sqlserver` |
    | `DB_NAME` | `ReadingApp` |
-   | `DB_HOST` | `reading-app-crina.database.windows.net` |
+   | `DB_HOST` | `your-app-name.database.windows.net` |
    | `DB_USER` | your database admin login |
    | `DB_PASSWORD` | your database password |
    | `DB_TRUST_SERVER_CERTIFICATE` | `false` |
@@ -160,7 +160,7 @@ your computer too, so your next push doesn't clash:
 
 ## 7. Open it
 
-Go to `https://reading-app-crina.azurewebsites.net` (with your own name).
+Go to `https://your-app-name.azurewebsites.net` (with your own name).
 
 The very first load can take one or two minutes: the app starts, sets up its
 tables and wakes the database. Log in with your usual account.
@@ -201,5 +201,5 @@ repository's **Actions** tab: a green tick means it's live.
 Run the import from your computer, pointed at Azure:
 
     $env:READING_ENV=".env.azure"
-    python manage.py import_openlibrary "C:\Users\Crina\Downloads\openlibrary"
+    python manage.py import_openlibrary "C:\path\to\folder"
     Remove-Item Env:READING_ENV

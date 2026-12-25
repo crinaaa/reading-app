@@ -378,7 +378,7 @@ class StoryQuestionTests(TestCase):
     def test_every_question_is_proper(self):
         from .sample_questions import questions_by_book
         for title, rows in questions_by_book().items():
-            for (_, _, level, spoilers, text, *answers, explanation) in rows:
+            for (_, _, level, _spoilers, text, *answers, _explanation) in rows:
                 self.assertEqual(len({a.casefold() for a in answers}), 4, text)
                 self.assertTrue(all(answers), text)
                 self.assertIn(level, ("easy", "medium", "hard"), text)
@@ -391,7 +391,8 @@ class StoryQuestionTests(TestCase):
         from .sample_questions import samples_for
         for title, author in [
             ("Harry Potter and the Sorcerer\u2019s Stone", "J.K. Rowling"), ("1984", "George Orwell"),
-            ("Le petit prince", "Antoine de Saint-Exupery"), ("Frankenstein; or, The Modern Prometheus", "Mary Shelley"),
+            ("Le petit prince", "Antoine de Saint-Exupery"),
+            ("Frankenstein; or, The Modern Prometheus", "Mary Shelley"),
             ("The Art of War", "孙武 (Sun Tzu)"), ("Ikigai", "Héctor García"),
             ("The Subtle Art of Not Giving a F*ck", "Mark Manson"),
             ("Dracula: a mystery story", "Bram Stoker"), ("Jane Eyre", "Charlotte Bront\u00eb"),

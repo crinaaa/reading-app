@@ -5,7 +5,7 @@ Anything that differs between computers (passwords, database choice) lives in
 a file named .env, which is never committed to Git. See .env.example.
 
 On Azure there is no .env file. The same names are set as environment
-variables in the Azure portal instead. See DEPLOY.md.
+variables in the Azure portal instead. See docs/deployment.md.
 """
 
 import os

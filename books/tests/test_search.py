@@ -3,8 +3,8 @@ from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
-from . import search
-from .models import Author, Book, BookSearch
+from .. import search
+from ..models import Author, Book, BookSearch
 
 
 def book(title, author, popularity=0):

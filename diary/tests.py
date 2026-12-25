@@ -1,4 +1,4 @@
-from datetime import date, datetime, timedelta, timezone as dt_timezone
+from datetime import UTC, date, datetime, timedelta
 from unittest.mock import patch
 
 from django.test import SimpleTestCase, TestCase
@@ -118,7 +118,7 @@ class DiaryTests(TestCase):
 
     def test_day_follows_the_readers_time_zone(self):
         # 22:30 UTC on 4 March is already 5 March in Bucharest, but not in London.
-        moment = datetime(2026, 3, 4, 22, 30, tzinfo=dt_timezone.utc)
+        moment = datetime(2026, 3, 4, 22, 30, tzinfo=UTC)
         for zone, day in [("Europe/Bucharest", 5), ("Europe/London", 4)]:
             User.objects.filter(pk=self.ana.pk).update(timezone=zone)
             with patch("django.utils.timezone.now", return_value=moment):

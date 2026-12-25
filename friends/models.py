@@ -31,14 +31,14 @@ class Friendship(models.Model):
     def __str__(self):
         return f"{self.requester} and {self.receiver}"
 
+    def save(self, *args, **kwargs):
+        self.pair = self.pair_of(self.requester, self.receiver)
+        super().save(*args, **kwargs)
+
     @staticmethod
     def pair_of(user, other):
         low, high = sorted([user.pk, other.pk])
         return f"{low}-{high}"
-
-    def save(self, *args, **kwargs):
-        self.pair = self.pair_of(self.requester, self.receiver)
-        super().save(*args, **kwargs)
 
 
 def friends_of(user):

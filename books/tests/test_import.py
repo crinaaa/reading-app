@@ -12,8 +12,8 @@ from django.urls import reverse
 
 from accounts.models import User
 
-from .management.commands.import_openlibrary import clean_description
-from .models import Author, Book, UserBook
+from ..management.commands.import_openlibrary import clean_description
+from ..models import Author, Book, UserBook
 
 
 def work(title, *author_keys, **extra):

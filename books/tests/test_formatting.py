@@ -1,6 +1,6 @@
 from django.test import SimpleTestCase
 
-from .templatetags.formatting import markdown
+from ..templatetags.formatting import markdown
 
 
 class MarkdownTests(SimpleTestCase):

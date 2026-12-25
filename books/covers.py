@@ -7,7 +7,7 @@ in media/covers. After that it comes from the saved file, which is instant.
 import os
 import tempfile
 from pathlib import Path
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from django.conf import settings
@@ -69,9 +69,9 @@ def cover(request, cover_id, size):
             raise Http404("No book has this cover.")
         try:
             data = download(cover_id, size)
-        except (HTTPError, URLError, TimeoutError, OSError):
+        except OSError as error:  # includes URLError, HTTPError and timeouts
             # Open Library is slow or down. Don't remember this; try next time.
-            raise Http404("Couldn't reach Open Library.")
+            raise Http404("Couldn't reach Open Library.") from error
         if data is None:
             missing.touch()  # remember, so we don't ask again
             raise Http404("Open Library has no image for this cover.")

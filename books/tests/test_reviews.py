@@ -4,7 +4,7 @@ from django.urls import reverse
 
 from accounts.models import User
 
-from .models import Book, Review, UserBook
+from ..models import Book, Review, UserBook
 
 
 class ReviewTests(TestCase):

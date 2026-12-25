@@ -6,8 +6,8 @@ from django.urls import reverse
 
 from accounts.models import User
 
-from .models import Author, Book, BookSearch
-from .sections import Section, section_for
+from ..models import Author, Book, BookSearch
+from ..sections import Section, section_for
 
 
 class RuleTests(SimpleTestCase):
@@ -78,7 +78,7 @@ class SectionPageTests(TestCase):
 class MenuTests(TestCase):
     def test_every_page_lists_the_sections(self):
         response = self.client.get(reverse("login"))
-        for code, label in Section.choices:
+        for code, _label in Section.choices:
             self.assertContains(response, f"?section={code}")
         self.assertNotContains(response, "side-menu")
 

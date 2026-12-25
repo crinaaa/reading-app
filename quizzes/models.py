@@ -173,12 +173,12 @@ class QuizAttempt(models.Model):
         """chosen is a list with one option number (or None) per question."""
         self.answers = chosen
         self.score = sum(
-            1 for question, answer in zip(self.questions, chosen) if answer == question["correct"]
+            1 for question, answer in zip(self.questions, chosen, strict=False) if answer == question["correct"]
         )
 
     def review(self):
         """Each question with the reader's answer, for the results page."""
         return [
             {**question, "chosen": answer, "right": answer == question["correct"]}
-            for question, answer in zip(self.questions, self.answers or [])
+            for question, answer in zip(self.questions, self.answers or [], strict=False)
         ]
