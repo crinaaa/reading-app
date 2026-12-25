@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}My flashcards: {{ book.title }}{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'book_detail' book.pk %}">← {{ book.title }}</a></p>
+<h1>Make a flashcard</h1>
+
+<section class="journal-card">
+  <p class="muted">Only you can see your flashcards.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% include "_fields.html" %}
+    <button class="button">Add flashcard</button>
+  </form>
+</section>
+
+<h2>Your flashcards for this book</h2>
+{% for card in mine %}
+  <article class="note-body">
+    <p class="note-meta"><strong>{{ card.front }}</strong>
+      {% if card.has_spoilers %}<span class="pill">spoilers</span>{% endif %}</p>
+    <p>{{ card.back }}</p>
+    <a class="note-edit" href="{% url 'edit_card' card.pk %}">Edit</a>
+  </article>
+{% empty %}
+  <p class="muted">You haven't made any yet. You can also save questions from a quiz's results.</p>
+{% endfor %}
+{% if mine %}<p><a class="button" href="{% url 'flashcards' book.pk %}?which=mine">Study my flashcards</a></p>{% endif %}
+{% endblock %}

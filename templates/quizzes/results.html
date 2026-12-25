@@ -13,7 +13,7 @@
     <p>{{ percent }}% on the {{ attempt.get_difficulty_display|lower }} questions.</p>
     <p class="muted">
       <a href="{% url 'quiz_start' book.pk %}">Take another quiz</a> ·
-      <a href="{% url 'flashcards' book.pk %}?difficulty={{ attempt.difficulty }}">Study these with flashcards</a>
+      <a href="{% url 'flashcards' book.pk %}">Study with flashcards</a>
     </p>
   </div>
   {% if percent >= 70 %}{% usi "quiz_good" %}{% else %}{% usi "quiz_try" %}{% endif %}
@@ -33,6 +33,9 @@
       {% endfor %}
     </ul>
     {% if item.explanation %}<p class="muted">{{ item.explanation }}</p>{% endif %}
+    <form class="inline" method="post" action="{% url 'save_answer_as_card' attempt.pk forloop.counter0 %}">
+      {% csrf_token %}<button class="link">Save as a flashcard</button>
+    </form>
   </article>
 {% endfor %}
 {% endblock %}

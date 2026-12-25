@@ -1,38 +1,24 @@
-"""Run with: python manage.py load_sample_questions"""
+"""python manage.py load_sample_questions
+
+Not needed any more: a book gets its questions the first time someone opens its
+quiz. This does it in advance for the books in sample_questions.py.
+"""
 
 from django.core.management.base import BaseCommand
-from django.db import transaction
 
 from books.models import Book
-from quizzes.models import Question
-from quizzes.sample_questions import SAMPLE_QUESTIONS
+from quizzes.generate import ensure_book_data
+from quizzes.sample_questions import samples_for
 
 
 class Command(BaseCommand):
-    help = "Adds starter questions for a few classics. Safe to run again."
+    help = "Makes the questions for the books with hand-written ones. Safe to run again."
 
-    @transaction.atomic
     def handle(self, *args, **options):
-        added, missing = 0, set()
-        for (title, author, difficulty, spoilers, text,
-             right, wrong_1, wrong_2, wrong_3, explanation) in SAMPLE_QUESTIONS:
-            book = (
-                Book.objects.filter(title__iexact=title, authors__name__iexact=author)
-                .order_by("-popularity", "id").first()
-            )
-            if book is None:
-                missing.add(title)
-                continue
-            _, created = Question.objects.get_or_create(
-                book=book, text=text,
-                defaults={
-                    "difficulty": difficulty, "has_spoilers": spoilers,
-                    "correct_answer": right, "wrong_answer_1": wrong_1,
-                    "wrong_answer_2": wrong_2, "wrong_answer_3": wrong_3,
-                    "explanation": explanation,
-                },
-            )
-            added += created
-        if missing:
-            self.stdout.write(f"Not in your database, skipped: {', '.join(sorted(missing))}")
-        self.stdout.write(self.style.SUCCESS(f"Added {added} questions."))
+        done = []
+        books = Book.objects.order_by("-popularity", "id").only("id", "title", "first_published", "description")
+        for book in books.prefetch_related("authors")[:5000]:
+            if samples_for(book.title, [author.name for author in book.authors.all()]):
+                ensure_book_data(book)
+                done.append(book.title)
+        self.stdout.write(self.style.SUCCESS(f"{len(done)} books have story questions: {', '.join(done)}"))

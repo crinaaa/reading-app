@@ -7,33 +7,34 @@
 <h1>Flashcards</h1>
 <p class="muted">Think of the answer, then turn the card over.</p>
 
-<nav class="chips" aria-label="Difficulty">
-  <a href="?spoilers={{ spoilers|yesno:'1,0' }}"{% if not difficulty %} aria-current="true"{% endif %}>All levels</a>
-  {% for code, label in difficulties %}
-    <a href="?difficulty={{ code }}&amp;spoilers={{ spoilers|yesno:'1,0' }}"{% if difficulty == code %} aria-current="true"{% endif %}>{{ label }}</a>
+<nav class="chips" aria-label="Whose cards">
+  {% for code, label in choices %}
+    <a href="?which={{ code }}&amp;spoilers={{ spoilers|yesno:'1,0' }}"{% if which == code %} aria-current="true"{% endif %}>{{ label }}</a>
   {% endfor %}
 </nav>
 <p>
-  {% if spoilers %}Showing questions with spoilers. <a href="?{% if difficulty %}difficulty={{ difficulty }}&amp;{% endif %}spoilers=0">Hide them</a>
-  {% else %}Questions with spoilers are hidden. <a href="?{% if difficulty %}difficulty={{ difficulty }}&amp;{% endif %}spoilers=1">Show them</a>{% endif %}
+  {% if spoilers %}Showing cards with spoilers. <a href="?which={{ which }}&amp;spoilers=0">Hide them</a>
+  {% else %}Cards with spoilers are hidden. <a href="?which={{ which }}&amp;spoilers=1">Show them</a>{% endif %}
 </p>
 
 <div class="cards">
   {% for card in cards %}
     <details class="flashcard">
       <summary>
-        <span class="pill">{{ card.get_difficulty_display }}</span>
-        <span class="card-question">{{ card.text }}</span>
+        <span class="pill">{% if card.author_id %}Yours{% else %}{{ card.get_source_display }}{% endif %}</span>
+        <span class="card-question">{{ card.front }}</span>
         <span class="card-hint muted">Turn over</span>
       </summary>
       <div class="card-answer">
-        <p class="card-answer-text">{{ card.correct_answer }}</p>
-        {% if card.explanation %}<p class="muted">{{ card.explanation }}</p>{% endif %}
+        <p class="card-answer-text">{{ card.back }}</p>
       </div>
     </details>
   {% empty %}
-    <p>No cards here yet. <a href="{% url 'my_questions' book.pk %}">Write the first question</a>.</p>
+    <p>No cards here yet. <a href="{% url 'my_cards' book.pk %}">Make your own</a>.</p>
   {% endfor %}
 </div>
-{% if cards %}<p><a class="button" href="{% url 'quiz_start' book.pk %}">Test yourself with a quiz</a></p>{% endif %}
+<p class="actions">
+  <a class="button" href="{% url 'quiz_start' book.pk %}">Test yourself with a quiz</a>
+  <a href="{% url 'my_cards' book.pk %}">Make your own flashcards</a>
+</p>
 {% endblock %}

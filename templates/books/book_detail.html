@@ -78,19 +78,16 @@
     {% endif %}
 
     <h2>Quizzes and flashcards</h2>
-    {% if quiz_count %}
-      <p>{{ quiz_count }} question{{ quiz_count|pluralize }} written by readers.</p>
-    {% else %}
-      <p class="muted">No questions yet.</p>
-    {% endif %}
     {% if user.is_authenticated %}
+      <p class="muted">Multiple-choice quizzes and flashcards from the book's details{% if quiz_count %}, {{ quiz_count }} question{{ quiz_count|pluralize }} so far{% endif %}. You can add your own too, which only you can see.</p>
       <p class="actions">
-        {% if quiz_count %}
-          <a class="button" href="{% url 'quiz_start' book.pk %}">Take a quiz</a>
-          <a href="{% url 'flashcards' book.pk %}">Flashcards</a>
-        {% endif %}
-        {% if entry and entry.status != "want" %}<a href="{% url 'my_questions' book.pk %}">Write a question</a>{% endif %}
+        <a class="button" href="{% url 'quiz_start' book.pk %}">Take a quiz</a>
+        <a href="{% url 'flashcards' book.pk %}">Flashcards</a>
+        <a href="{% url 'my_questions' book.pk %}">Write a question</a>
+        <a href="{% url 'my_cards' book.pk %}">Make a flashcard</a>
       </p>
+    {% else %}
+      <p class="muted">Every book has a quiz and flashcards. <a href="{% url 'login' %}?next={{ request.path|urlencode }}">Log in</a> to try them.</p>
     {% endif %}
 
     <h2>Reviews</h2>

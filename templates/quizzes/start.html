@@ -10,10 +10,24 @@
   <p class="muted">Your best so far: {{ best.score }} out of {{ best.total }} ({{ best.get_difficulty_display }}).</p>
 {% endif %}
 
+{% if not has_story %}
+  <p class="quiz-note">We don't have questions about this story yet, only a few about the book itself. You can <a href="{% url 'my_questions' book.pk %}">write your own</a>.</p>
+{% endif %}
+
 <section class="journal-card quiz-setup">
-  <form method="post">
+  <form method="post" id="quiz-setup">
     {% csrf_token %}
     {% for error in form.non_field_errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+
+    <fieldset>
+      <legend>Questions</legend>
+      <div class="inline-choices">
+        {% for value, label in form.which.field.choices %}
+          <label><input type="radio" name="which" value="{{ value }}"{% if form.which.value == value %} checked{% endif %}> {{ label }}</label>
+        {% endfor %}
+      </div>
+      <p class="help">Yours are private: only you can see them.</p>
+    </fieldset>
 
     <fieldset>
       <legend>Difficulty</legend>
@@ -23,7 +37,7 @@
             <input type="radio" name="difficulty" value="{{ level.code }}"{% if form.difficulty.value == level.code %} checked{% endif %}>
             <span class="level-name">{{ level.label }}</span>
             <span class="muted">{{ level.about }}</span>
-            <span class="pill">{{ level.count }} question{{ level.count|pluralize }}</span>
+            <span class="pill"><span data-count="{{ level.code }}">{{ level.count }}</span> question<span data-plural="{{ level.code }}">{{ level.count|pluralize }}</span></span>
           </label>
         {% endfor %}
       </div>
@@ -49,5 +63,25 @@
   </form>
 </section>
 
-<p class="muted">Questions are written by readers. Missing a level? <a href="{% url 'my_questions' book.pk %}">Add a question</a>.</p>
+<p class="muted">Missing something? <a href="{% url 'my_questions' book.pk %}">Write your own questions</a> or <a href="{% url 'my_cards' book.pk %}">flashcards</a>.</p>
+
+{{ counts|json_script:"question-counts" }}
+<script>
+  // Update the numbers on the level cards when the choices change.
+  (function () {
+    const counts = JSON.parse(document.getElementById("question-counts").textContent);
+    const form = document.getElementById("quiz-setup");
+    function update() {
+      const which = (form.querySelector("input[name=which]:checked") || {}).value || "both";
+      const kind = form.querySelector("input[name=spoilers]").checked ? "all" : "safe";
+      for (const level in counts) {
+        const n = counts[level][which][kind];
+        form.querySelector(`[data-count="${level}"]`).textContent = n;
+        form.querySelector(`[data-plural="${level}"]`).textContent = n === 1 ? "" : "s";
+      }
+    }
+    form.addEventListener("change", update);
+    update();
+  })();
+</script>
 {% endblock %}

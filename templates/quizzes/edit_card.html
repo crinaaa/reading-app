@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Edit flashcard{% endblock %}
+
+{% block content %}
+<div class="edit-entry">
+  <p><a href="{% url 'my_cards' card.book_id %}">← {{ card.book.title }}</a></p>
+  <h1>Edit flashcard</h1>
+  <section class="journal-card">
+    <form method="post">
+      {% csrf_token %}
+      {% include "_fields.html" %}
+      <button class="button">Save changes</button>
+    </form>
+  </section>
+  <form class="remove" method="post" action="{% url 'delete_card' card.pk %}">
+    {% csrf_token %}
+    <button class="link">Delete this flashcard</button>
+  </form>
+</div>
+{% endblock %}

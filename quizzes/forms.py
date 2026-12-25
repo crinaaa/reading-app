@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Question
+from .models import Flashcard, Question, QuizAttempt, Which
 
 QUIZ_LENGTHS = [(5, "5 questions"), (10, "10 questions")]
 
@@ -40,9 +40,32 @@ class QuestionForm(forms.ModelForm):
         return data
 
 
+class FlashcardForm(forms.ModelForm):
+    class Meta:
+        model = Flashcard
+        fields = ["front", "back", "has_spoilers"]
+        labels = {
+            "front": "Front",
+            "back": "Back",
+            "has_spoilers": "This card gives away part of the plot",
+        }
+        help_texts = {"front": "A question or a prompt. The answer goes on the back."}
+        widgets = {
+            "front": forms.TextInput(attrs={"placeholder": "Who narrates the story?"}),
+            "back": forms.Textarea(attrs={"rows": 3}),
+        }
+
+
 class QuizSetupForm(forms.Form):
-    difficulty = forms.ChoiceField(choices=Question.Difficulty.choices, widget=forms.RadioSelect)
+    which = forms.ChoiceField(
+        label="Questions", choices=Which.choices, initial=Which.BOTH, widget=forms.RadioSelect,
+        required=False,
+    )
+    difficulty = forms.ChoiceField(choices=QuizAttempt.LEVELS, widget=forms.RadioSelect)
     length = forms.TypedChoiceField(
         label="How many", choices=QUIZ_LENGTHS, coerce=int, initial=5, widget=forms.RadioSelect
     )
     spoilers = forms.BooleanField(label="Include questions with spoilers", required=False)
+
+    def clean_which(self):
+        return self.cleaned_data["which"] or Which.BOTH
