@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import User
+from ..models import User
 
 PASSWORD = "a-long-test-phrase-42"
 
@@ -67,7 +67,7 @@ class TimeZoneMiddlewareTests(TestCase):
         from django.test import RequestFactory
         from django.utils import timezone
 
-        from .middleware import ReaderTimeZoneMiddleware
+        from ..middleware import ReaderTimeZoneMiddleware
 
         user = User.objects.create_user("ana", "test-pass-91", timezone="Asia/Tokyo")
         seen = {}

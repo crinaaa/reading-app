@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy{% endblock %}
+
+{% block content %}
+<div class="prose">
+  <h1>Privacy</h1>
+  <p>USI is a student project by Crina Joldescu. It has no ads and no tracking, and your data isn't sold or shared.</p>
+
+  <h2>What it keeps</h2>
+  <ul>
+    <li>Your username, and your password in a scrambled form that can't be read back. It never asks for your name or email address.</li>
+    <li>Your time zone, settings, and when you joined and last logged in.</li>
+    <li>What you add: shelves, progress, reviews, diary, quiz results, questions, flashcards and friends.</li>
+  </ul>
+
+  <h2>Who can see it</h2>
+  <ul>
+    <li><strong>Everyone:</strong> your reviews, with your username.</li>
+    <li><strong>Your friends:</strong> your library and ratings. You can turn this off in Settings.</li>
+    <li><strong>Only you:</strong> your diary, quiz results, and your own questions and flashcards. No page shows them to other readers. They aren't encrypted, though, so whoever runs the site could read them in the database.</li>
+  </ul>
+
+  <h2>Cookies</h2>
+  <p>There are only the two the site needs: one keeps you logged in and one protects the forms.</p>
+
+  <h2>Where it is</h2>
+  <p>The site and its database run on Microsoft Azure in Spain. Azure's technical logs can include your IP address. After a wrong password, a scrambled code made from your address is kept, to stop people guessing. It only counts for 15 minutes and is cleared later.</p>
+
+  <h2>Deleting it</h2>
+  <p>Open Settings and choose “Delete my account”. Everything goes straight away, and Azure's automatic backups drop it some days later. Guests from the demo are deleted after about a day, when the next visitor starts one.</p>
+</div>
+{% endblock %}

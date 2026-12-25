@@ -103,6 +103,11 @@ a browser. ([`library/layout.py`](library/layout.py))
 with a few bulk inserts and deleted after a day. Guest reviews are hidden from
 real readers and don't count in ratings. ([`demo/guests.py`](demo/guests.py))
 
+**Password guessing.** Five wrong passwords for one reader, or 30 from one
+address, stop that visitor for 15 minutes. Failures are counted in the database
+because the site runs several processes, and only as keyed hashes, so no address
+is stored. ([`accounts/throttle.py`](accounts/throttle.py))
+
 **Rules the database enforces.** Unique and check constraints stop duplicate
 shelves, invalid ratings and double friendships, even when two requests arrive
 at the same moment.
@@ -135,7 +140,7 @@ More guides:
 python manage.py test
 ```
 
-172 tests cover the rules, the pages and the import. GitHub Actions runs them,
+187 tests cover the rules, the pages and the import. GitHub Actions runs them,
 together with [Ruff](https://docs.astral.sh/ruff/) for code style, on every
 push to `main`. The new version goes live only if everything passes.
 
@@ -143,7 +148,7 @@ push to `main`. The new version goes live only if everything passes.
 
 | Folder | What's inside |
 |---|---|
-| `accounts/` | Sign up, log in, settings and time zones |
+| `accounts/` | Sign up, log in, login limits, settings and deleting an account |
 | `books/` | Catalogue, search, sections, shelves, reviews, covers, import |
 | `library/` | The bookcase layout |
 | `diary/` | Diary entries and streaks |

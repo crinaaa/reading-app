@@ -150,6 +150,10 @@ input:not([type=hidden], [type=checkbox], [type=range], [type=radio]), textarea,
 .error { margin: 4px 0; color: var(--error); font-weight: 600; }
 .message { margin: 0 0 24px; padding: 10px 14px; background: var(--good); border-radius: 3px; }
 
+.danger { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); }
+.site-footer { margin-top: 64px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 1rem; }
+.site-footer a { color: var(--muted); }
+.prose { max-width: 65ch; }
 .guest-note { margin: 0 0 24px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 3px; background: var(--panel); }
 
 .search { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 20px; }

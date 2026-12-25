@@ -12,11 +12,11 @@ from django.db import transaction
 from django.utils import timezone
 
 from accounts.models import User
+from accounts.removal import delete_accounts
 from books.featured import find_ids
 from books.models import Book, Review, UserBook
 from diary.models import DiaryEntry
 from friends.models import Friendship
-from quizzes.models import Question
 
 from . import data
 
@@ -37,13 +37,8 @@ def expired_guests():
 
 
 def delete_expired(limit=None):
-    """Their shelves, reviews, diary and quizzes go with them (on_delete=CASCADE).
-
-    Questions don't, because they normally outlive their author.
-    """
     ids = list(expired_guests().order_by("date_joined").values_list("pk", flat=True)[:limit])
-    Question.objects.filter(author__in=ids).delete()
-    User.objects.filter(pk__in=ids).delete()
+    delete_accounts(ids)
     return len(ids)
 
 

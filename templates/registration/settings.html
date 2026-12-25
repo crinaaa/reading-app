@@ -10,5 +10,8 @@
     {% include "_fields.html" %}
     <button class="button">Save settings</button>
   </form>
+  {% if not user.is_demo and not user.is_staff %}
+    <p class="danger"><a href="{% url 'delete_account' %}">Delete my account</a></p>
+  {% endif %}
 </div>
 {% endblock %}

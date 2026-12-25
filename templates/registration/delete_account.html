@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Delete my account{% endblock %}
+
+{% block content %}
+<div class="narrow">
+  <h1>Delete my account</h1>
+  <p>This deletes your shelves, reviews, diary, quizzes, flashcards and friendships. You can't undo it.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% include "_fields.html" %}
+    <button class="button">Delete everything</button>
+  </form>
+  <p><a href="{% url 'settings' %}">Keep my account</a></p>
+</div>
+{% endblock %}

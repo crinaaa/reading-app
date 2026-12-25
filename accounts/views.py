@@ -1,9 +1,10 @@
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
-from .forms import SettingsForm, SignUpForm
+from .forms import DeleteAccountForm, SettingsForm, SignUpForm
+from .removal import delete_accounts
 
 
 def sign_up(request):
@@ -29,3 +30,19 @@ def settings(request):
         messages.success(request, "Settings saved.")
         return redirect("settings")
     return render(request, "registration/settings.html", {"form": form})
+
+
+@login_required
+def delete_account(request):
+    # Guests are deleted by themselves. The site's own admins must use the
+    # admin panel, so nobody locks themselves out of it by accident.
+    if request.user.is_demo or request.user.is_staff:
+        return redirect("settings")
+    form = DeleteAccountForm(request.user, request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        reader = request.user.pk
+        logout(request)
+        delete_accounts([reader])
+        messages.success(request, "Your account and everything in it was deleted.")
+        return redirect("home")
+    return render(request, "registration/delete_account.html", {"form": form})

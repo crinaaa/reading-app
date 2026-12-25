@@ -49,3 +49,16 @@ class User(AbstractUser):
     share_library = models.BooleanField("friends can see my library", default=True)
     # A temporary guest made by the "Try the demo" button. See demo/guests.py.
     is_demo = models.BooleanField("demo guest", default=False)
+
+
+class LoginFailure(models.Model):
+    """One wrong password. Counts for 15 minutes; see throttle.py."""
+
+    key = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["key", "created_at"], name="login_failure_key")]
+
+    def __str__(self):
+        return f"{self.key[:8]} at {self.created_at}"
