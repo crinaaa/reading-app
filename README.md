@@ -7,7 +7,8 @@ read, keep a diary, test yourself with quizzes, and compare libraries with
 friends. The catalogue has over 73,000 books from Open Library.
 
 **[Open the live site](https://usi-reads-ebeeesbkf2eqcmen.spaincentral-01.azurewebsites.net)**
-(it runs on a free plan, so the first page can take a minute to wake up)
+and press **Try the demo**: you get a full library without signing up.
+It runs on a free plan, so the first page can take a minute to wake up.
 
 ![A reader's library, drawn as a wooden bookcase with their books sorted by colour](docs/screenshots/library.jpg)
 
@@ -98,6 +99,10 @@ queries on a page with 24 covers. ([`books/covers.py`](books/covers.py))
 in plain Python and drawn as SVG by a template, so the layout is tested without
 a browser. ([`library/layout.py`](library/layout.py))
 
+**A demo nobody can spoil.** Each visitor gets their own temporary guest, filled
+with a few bulk inserts and deleted after a day. Guest reviews are hidden from
+real readers and don't count in ratings. ([`demo/guests.py`](demo/guests.py))
+
 **Rules the database enforces.** Unique and check constraints stop duplicate
 shelves, invalid ratings and double friendships, even when two requests arrive
 at the same moment.
@@ -130,7 +135,7 @@ More guides:
 python manage.py test
 ```
 
-160 tests cover the rules, the pages and the import. GitHub Actions runs them,
+172 tests cover the rules, the pages and the import. GitHub Actions runs them,
 together with [Ruff](https://docs.astral.sh/ruff/) for code style, on every
 push to `main`. The new version goes live only if everything passes.
 
@@ -144,6 +149,7 @@ push to `main`. The new version goes live only if everything passes.
 | `diary/` | Diary entries and streaks |
 | `friends/` | Friend requests and comparing libraries |
 | `quizzes/` | Question bank, quizzes and flashcards |
+| `demo/` | Guests for the demo button |
 | `templates/`, `static/` | HTML, CSS, JavaScript and fonts |
 | `config/` | Settings and the main address list |
 | `docs/` | Guides and screenshots |

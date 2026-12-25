@@ -16,5 +16,6 @@ class ReaderAdmin(UserAdmin):
         ("Permissions", {"fields": ["is_active", "is_staff", "is_superuser", "groups", "user_permissions"]}),
         ("Dates", {"fields": ["last_login", "date_joined"]}),
     ]
-    list_display = ["username", "is_staff", "date_joined"]
+    list_display = ["username", "is_staff", "is_demo", "date_joined"]
+    list_filter = ["is_demo", "is_staff"]
     search_fields = ["username"]

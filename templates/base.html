@@ -56,6 +56,9 @@
       {% for message in messages %}
         <p class="message {{ message.tags }}" role="status">{{ message }}</p>
       {% endfor %}
+      {% if user.is_demo %}
+        <p class="guest-note">You're visiting as a guest. Change anything you like: only you can see it, and it's deleted after a day. <a href="{% url 'signup' %}">Create your own account</a></p>
+      {% endif %}
       {% block content %}{% endblock %}
     </main>
   </div>

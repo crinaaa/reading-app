@@ -5,10 +5,15 @@
 <section class="intro">
   <h1>Keep track of every book you read</h1>
   <p>Put books on your shelves: reading now, want to read, read, or did not finish.</p>
-  <p class="actions">
+  <div class="actions">
     <a class="button" href="{% url 'signup' %}">Create an account</a>
+    <form method="post" action="{% url 'start_demo' %}">
+      {% csrf_token %}
+      <button class="button quiet">Try the demo</button>
+    </form>
     <a href="{% url 'book_list' %}">Look at the books</a>
-  </p>
+  </div>
+  <p class="muted">The demo needs no account. You get a library that's already full.</p>
   {% usi "home" %}
 </section>
 <div class="shelf">

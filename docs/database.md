@@ -44,3 +44,4 @@ in the database are skipped.
 | `python manage.py changepassword NAME` | Sets a new password for a reader |
 | `python manage.py sort_books` | Sorts the books into sections again and rebuilds the search table |
 | `python manage.py quiz_gaps 50` | Lists popular books without story questions |
+| `python manage.py clear_demo` | Deletes demo guests older than a day |

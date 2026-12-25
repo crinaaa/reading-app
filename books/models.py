@@ -49,10 +49,11 @@ class Book(models.Model):
 
         A reader can review a book many times, for example after reading it
         again. Only their newest rating counts, so nobody counts twice.
+        Demo guests don't count.
         """
         # Oldest first: in a dictionary, a later rating replaces an earlier one.
         newest = dict(
-            self.reviews.filter(rating__isnull=False).order_by("created_at", "id")
+            self.reviews.filter(rating__isnull=False, user__is_demo=False).order_by("created_at", "id")
             .values_list("user_id", "rating")
         )
         count = len(newest)
@@ -167,6 +168,12 @@ class UserBook(models.Model):
         return min(100, self.current_page * 100 // self.total_pages)
 
 
+class ReviewQuerySet(models.QuerySet):
+    def visible_to(self, user):
+        """Everyone's reviews, but a demo guest's only to that guest."""
+        return self.filter(Q(user__is_demo=False) | Q(user_id=user.pk))
+
+
 class Review(models.Model):
     """One reader's opinion of a book. Everyone can see it.
 
@@ -186,6 +193,8 @@ class Review(models.Model):
     has_spoilers = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = ReviewQuerySet.as_manager()
 
     class Meta:
         ordering = ["-created_at", "-id"]

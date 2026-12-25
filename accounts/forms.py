@@ -18,7 +18,6 @@ def timezone_choices():
     return [(zone, zone.replace("_", " ")) for zone in sorted(all_timezones())]
 
 
-
 class SignUpForm(UserCreationForm):
     """UserCreationForm adds both password fields and hashes the password."""
 

@@ -47,3 +47,5 @@ class User(AbstractUser):
         "daily goal", default=10, validators=[MinValueValidator(1), MaxValueValidator(2000)]
     )
     share_library = models.BooleanField("friends can see my library", default=True)
+    # A temporary guest made by the "Try the demo" button. See demo/guests.py.
+    is_demo = models.BooleanField("demo guest", default=False)

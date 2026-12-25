@@ -7,7 +7,8 @@ from .forms import SettingsForm, SignUpForm
 
 
 def sign_up(request):
-    if request.user.is_authenticated:
+    # A guest from the demo may still sign up for a real account.
+    if request.user.is_authenticated and not request.user.is_demo:
         return redirect("my_shelves")
 
     # A POST means the form was sent. Otherwise, show an empty form.

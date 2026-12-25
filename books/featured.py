@@ -25,9 +25,9 @@ FEATURED = [
 SECONDS = 60 * 60  # how long the ids are remembered
 
 
-def find_ids():
-    """Ids of the featured books that are in the database, in order. One query."""
-    wanted = [([t.casefold() for t in titles], author.casefold()) for titles, author in FEATURED]
+def find_ids(books=FEATURED):
+    """Ids of the listed books that are in the database, in order. One query."""
+    wanted = [([t.casefold() for t in titles], author.casefold()) for titles, author in books]
     rows = list(BookSearch.objects.filter(reduce(or_, (
         Q(text__startswith=title, text__contains=author)
         for titles, author in wanted for title in titles

@@ -28,8 +28,12 @@ def friends(request):
 @login_required
 @require_POST
 def add_friend(request):
+    if request.user.is_demo:
+        messages.info(request, "Guests can't send friend requests. Create an account to add friends.")
+        return redirect("friends")
+
     username = request.POST.get("username", "").strip()
-    other = User.objects.filter(username__iexact=username, is_active=True).first()
+    other = User.objects.filter(username__iexact=username, is_active=True, is_demo=False).first()
 
     if other is None:
         messages.error(request, f"There is no reader called “{username}”. Check the spelling.")
